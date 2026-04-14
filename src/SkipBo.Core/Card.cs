@@ -1,0 +1,24 @@
+namespace SkipBo.Core;
+
+public record Card
+{
+    public const int Wild = -1;
+    public const int Min = 1;
+    public const int Max = 12;
+    public int Value { get; init; }
+
+    public Card(int value)
+    {
+        if (value != Wild && (value < Min || value > Max))
+        {
+            throw new ArgumentOutOfRangeException($"Value must be a wild ({Wild}) or between {Min} and {Max} (both inclusive)");
+        }
+        Value = value;
+    }
+
+    public override string ToString()
+    {
+        if (Value == -1) return "SkipBo";
+        return Value.ToString();
+    }
+}
