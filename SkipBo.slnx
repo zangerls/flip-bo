@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SkipBo.CLI/SkipBo.CLI.csproj" />
+    <Project Path="src/SkipBo.Core/SkipBo.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SkipBo.Core.Tests/SkipBo.Core.Tests.csproj" />
+  </Folder>
+</Solution>
