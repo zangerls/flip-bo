@@ -20,4 +20,9 @@ public class Hand
         if (CardsInHand >= MAX_CARDS_IN_HAND) throw new InvalidOperationException("Hand is already at capacity");
         cards.Add(card);
     }
+
+    public override string ToString()
+    {
+        return string.Join(", ", cards);
+    }
 }
