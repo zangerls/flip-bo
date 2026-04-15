@@ -2,7 +2,7 @@ namespace SkipBo.Core;
 
 public class Hand
 {
-    private const int MAX_CARDS_IN_HAND = 5;
+    public const int MAX_CARDS_IN_HAND = 5;
     private List<Card> cards = new List<Card>();
     public IReadOnlyList<Card> Cards => cards;
     public int CardsInHand => cards.Count;
