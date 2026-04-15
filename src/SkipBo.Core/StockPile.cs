@@ -1,7 +1,8 @@
 namespace SkipBo.Core;
 
-public class StockPile : Pile
+public class StockPile : Pile, IDrawable
 {
+    public new Card Draw() => base.Draw();
     public bool PileIsEmpty => CardsInPile == 0;
 
     public Card GetTopCard()

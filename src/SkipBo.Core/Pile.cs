@@ -5,7 +5,7 @@ public class Pile
     protected List<Card> cards = [];
     public int CardsInPile => cards.Count;
 
-    public Card Draw()
+    protected Card Draw()
     {
         if (CardsInPile == 0)
         {

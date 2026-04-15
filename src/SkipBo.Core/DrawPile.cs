@@ -1,8 +1,9 @@
 namespace SkipBo.Core;
 
-public class DrawPile : Pile
+public class DrawPile : Pile, IDrawable
 {
     private static readonly Random random = new Random();
+    public new Card Draw() => base.Draw();
 
     private void Initialize()
     {
