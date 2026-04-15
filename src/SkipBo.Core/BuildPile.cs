@@ -1,0 +1,25 @@
+namespace SkipBo.Core;
+
+public class BuildPile : Pile
+{
+    public bool PileIsFull => CardsInPile == 12;
+    public void AddCard(Card card)
+    {
+        if (PileIsFull) throw new InvalidOperationException("Build pile is full and should be removed");
+
+        if (card.Value == Card.Wild)
+        {
+            cards.Add(card);
+            return;
+        }
+
+        if (card.Value - CardsInPile != 1) throw new InvalidOperationException("Need to play SkipBo or card exactly one higher than current top card");
+
+        cards.Add(card);
+    }
+
+    public void ClearPile()
+    {
+        cards.Clear();
+    }
+}
