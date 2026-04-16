@@ -16,49 +16,63 @@ public class Game
         }
     }
 
-    private bool CanPlayHandCard(Player player)
+    private List<int> GetValidBuildPileIndices(Card card)
     {
-        foreach (Card card in player.Hand.Cards)
-        {
-            if (card.Value == Card.Wild) return true;
-
-            foreach (BuildPile buildPile in BuildPiles)
-            {
-                int topCardValue = buildPile.CardsInPile;
-                if (card.Value - topCardValue == 1) return true;
-            }
-        }
-        return false;
-
+        return BuildPiles
+            .Select((bp, i) => new { Value = bp.CardsInPile, Index = i })
+            .Where(item => card.Value == Card.Wild || card.Value - item.Value == 1)
+            .Select(item => item.Index)
+            .ToList();
     }
 
-    private bool CanPlayDiscardPileCard(Player player)
+    private Dictionary<Card, List<int>> HandCardPlayOptions(Player player)
     {
+        Dictionary<Card, List<int>> options = new Dictionary<Card, List<int>>();
+
+        foreach (Card handCard in player.Hand.Cards)
+        {
+            if (options.ContainsKey(handCard)) continue;
+
+            List<int> validPileIndices = GetValidBuildPileIndices(handCard);
+
+            if (validPileIndices.Count > 0)
+            {
+                options[handCard] = validPileIndices;
+            }
+        }
+        return options;
+    }
+
+    private Dictionary<Card, List<int>> DiscardPilePlayOptions(Player player)
+    {
+        Dictionary<Card, List<int>> options = new Dictionary<Card, List<int>>();
+
         foreach (DiscardPile discardPile in player.DiscardPiles)
         {
             if (discardPile.CardsInPile == 0) continue;
-            Card discardTopCard = discardPile.GetTopCard();
-            if (discardTopCard.Value == Card.Wild) return true;
 
-            foreach (BuildPile buildPile in BuildPiles)
+            Card topCard = discardPile.GetTopCard();
+            if (options.ContainsKey(topCard)) continue;
+
+            List<int> validPileIndices = GetValidBuildPileIndices(topCard);
+
+            if (validPileIndices.Count > 0)
             {
-                int buildTopCardValue = buildPile.CardsInPile;
-                if (discardTopCard.Value - buildTopCardValue == 1) return true;
+                options[topCard] = validPileIndices;
             }
         }
-        return false;
-    }
-
-    private bool PlayerCanPlayCard(Player player)
-    {
-        return CanPlayHandCard(player) || CanPlayDiscardPileCard(player);
+        return options;
     }
 
     private void PlayersTurn(Player player)
     {
         TopUpPlayerHand(player);
 
-        while (PlayerCanPlayCard(player))
+        Dictionary<Card, List<int>> playableHandCards = HandCardPlayOptions(player);
+        Dictionary<Card, List<int>> playableDiscardPileCards = DiscardPilePlayOptions(player);
+        bool wantsToPlay = true;
+
+        while (playableHandCards.Count + playableDiscardPileCards.Count > 0 && wantsToPlay)
         {
             // play a card or purposefully don't
 
