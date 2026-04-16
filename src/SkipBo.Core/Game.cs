@@ -66,6 +66,7 @@ public class Game
 
     private List<int> StockPilePlayOptions(Player player)
     {
+        if (player.StockPile.PileIsEmpty) return [];
         return GetValidBuildPileIndices(player.StockPile.GetTopCard());
     }
     private void PlayersTurn(Player player)
