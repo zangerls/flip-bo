@@ -10,17 +10,27 @@ public class BuildPile : Pile, IPeekable
         if (card.Value == Card.Wild)
         {
             cards.Add(card);
-            return;
+        }
+        else
+        {
+
+            if (card.Value - CardsInPile != 1)
+            {
+                throw new InvalidOperationException("Need to play SkipBo or card exactly one higher than current top card");
+            }
+
+            cards.Add(card);
         }
 
-        if (card.Value - CardsInPile != 1) throw new InvalidOperationException("Need to play SkipBo or card exactly one higher than current top card");
-
-        cards.Add(card);
+        if (PileIsFull)
+        {
+            ClearPile();
+        }
     }
 
     public new Card GetTopCard() => base.GetTopCard();
 
-    public void ClearPile()
+    private void ClearPile()
     {
         cards.Clear();
     }
