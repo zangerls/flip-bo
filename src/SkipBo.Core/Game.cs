@@ -64,15 +64,26 @@ public class Game
         return options;
     }
 
+    private List<int> StockPilePlayOptions(Player player)
+    {
+        return GetValidBuildPileIndices(player.StockPile.GetTopCard());
+    }
     private void PlayersTurn(Player player)
     {
         TopUpPlayerHand(player);
 
         Dictionary<Card, List<int>> playableHandCards = HandCardPlayOptions(player);
         Dictionary<Card, List<int>> playableDiscardPileCards = DiscardPilePlayOptions(player);
+        List<int> stockPileTopCardOptions = StockPilePlayOptions(player);
         bool wantsToPlay = true;
 
-        while (playableHandCards.Count + playableDiscardPileCards.Count > 0 && wantsToPlay)
+        while (
+            (
+                playableHandCards.Count +
+                playableDiscardPileCards.Count +
+                stockPileTopCardOptions.Count
+            ) > 0 && wantsToPlay
+        )
         {
             // play a card or purposefully don't
 
