@@ -7,4 +7,10 @@ public class DiscardPile : Pile, IDrawable
     {
         cards.Add(card);
     }
+
+    public override string ToString()
+    {
+        return string.Join(", ", cards);
+    }
+
 }
