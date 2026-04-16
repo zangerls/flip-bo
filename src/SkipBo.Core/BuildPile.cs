@@ -1,6 +1,6 @@
 namespace SkipBo.Core;
 
-public class BuildPile : Pile
+public class BuildPile : Pile, IPeekable
 {
     public bool PileIsFull => CardsInPile == 12;
     public void AddCard(Card card)
@@ -17,6 +17,8 @@ public class BuildPile : Pile
 
         cards.Add(card);
     }
+
+    public new Card GetTopCard() => base.GetTopCard();
 
     public void ClearPile()
     {

@@ -1,24 +1,12 @@
 namespace SkipBo.Core;
 
-public class StockPile : Pile, IDrawable
+public class StockPile : Pile, IDrawable, IPeekable
 {
     public new Card Draw() => base.Draw();
     public bool PileIsEmpty => CardsInPile == 0;
 
-    private Card GetTopCard()
-    {
-        if (CardsInPile == 0)
-        {
-            throw new InvalidOperationException("Pile is empty");
-        }
+    public new Card GetTopCard() => base.GetTopCard();
 
-        return cards[^1];
-    }
-
-    public int GetTopCardValue()
-    {
-        return GetTopCard().Value;
-    }
 
     public StockPile(DrawPile drawPile, int stockPileSize)
     {
@@ -30,7 +18,7 @@ public class StockPile : Pile, IDrawable
 
     public override string ToString()
     {
-        return GetTopCardValue().ToString();
+        return GetTopCard().Value.ToString();
     }
 
 }

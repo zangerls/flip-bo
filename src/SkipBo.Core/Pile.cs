@@ -16,4 +16,13 @@ public class Pile
         cards.RemoveAt(cards.Count - 1);
         return card;
     }
+
+    protected Card GetTopCard()
+    {
+        if (CardsInPile == 0)
+        {
+            throw new InvalidOperationException("Pile is empty");
+        }
+        return cards[^1];
+    }
 }

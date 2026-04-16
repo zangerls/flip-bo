@@ -1,8 +1,10 @@
 namespace SkipBo.Core;
 
-public class DiscardPile : Pile, IDrawable
+public class DiscardPile : Pile, IDrawable, IPeekable
 {
     public new Card Draw() => base.Draw();
+    public new Card GetTopCard() => base.GetTopCard();
+
     public void AddCard(Card card)
     {
         cards.Add(card);
