@@ -72,6 +72,102 @@ public class Game
         if (player.StockPile.PileIsEmpty) return [];
         return GetValidBuildPileIndices(player.StockPile.GetTopCard());
     }
+
+    private Card PickCardFromHand(Hand hand)
+    {
+        if (hand.CardsInHand == 0)
+        {
+            throw new InvalidOperationException("No cards in hand");
+        }
+
+        Console.WriteLine("Pick a card from your hand");
+        Console.WriteLine(string.Join(", ", hand.Cards));
+        string? input = Console.ReadLine();
+
+        if (input == null)
+        {
+            Console.WriteLine("Please enter a card from your hand");
+            return PickCardFromHand(hand);
+        }
+
+        if (int.TryParse(input, out int cardValue))
+        {
+            Card card;
+            try
+            {
+                card = new Card(cardValue);
+
+            }
+            catch (ArgumentOutOfRangeException e)
+            {
+                Console.WriteLine(e.Message);
+                return PickCardFromHand(hand);
+            }
+
+            if (!hand.CardIsInHand(card))
+            {
+                Console.WriteLine("You don't have that card");
+                return PickCardFromHand(hand);
+            }
+            hand.PlayCard(card);
+            return card;
+        }
+
+        Console.WriteLine("Please enter a valid integer");
+        return PickCardFromHand(hand);
+    }
+
+    private int PickDiscardPile()
+    {
+        Console.WriteLine("Pick a discard pile (1-4)");
+
+        string? input = Console.ReadLine();
+        if (input == null)
+        {
+            Console.WriteLine("Please enter a number");
+            return PickDiscardPile();
+        }
+
+        if (int.TryParse(input, out int index))
+        {
+            if (index < 1 || index > 4)
+            {
+                Console.WriteLine("Pick a number between 1 and 4");
+                return PickDiscardPile();
+            }
+            return index - 1;
+        }
+
+        Console.WriteLine("Enter a valid number");
+        return PickDiscardPile();
+    }
+    private void DiscardCard(Player player)
+    {
+        if (player.Hand.CardsInHand == 0)
+        {
+            throw new InvalidOperationException("No cards in hand");
+        }
+
+        Console.WriteLine($"What card do you want to discard?");
+        Card discardedCard = PickCardFromHand(player.Hand);
+
+        Console.WriteLine("What discard pile do you want to play it on?");
+        int discardPileIndex = PickDiscardPile();
+
+        player.DiscardPiles[discardPileIndex].AddCard(discardedCard);
+    }
+
+    private void PlayCard(Player player)
+    {
+        Console.WriteLine("Build piles you can play your stock pile top card on:");
+        Console.WriteLine(string.Join(", ", StockPilePlayOptions(player)));
+
+        Console.WriteLine("Cards you can play from your hand:");
+        Console.WriteLine(string.Join(", ", HandCardPlayOptions(player).Select(item => $"Card {item.Key} on build piles {string.Join(", ", item.Value)}")));
+
+        Console.WriteLine("Cards you can play from your discard piles:");
+        Console.WriteLine(string.Join(", ", DiscardPilePlayOptions(player).Select(item => $"Card {item.Key} on build piles {string.Join(", ", item.Value)}")));
+    }
     private void PlayersTurn(Player player)
     {
         TopUpPlayerHand(player);
@@ -90,12 +186,13 @@ public class Game
         )
         {
             // play a card or purposefully don't
+            PlayCard(player);
+            Console.WriteLine("Press any key to end your turn");
+            string? endTurn = Console.ReadLine();
+            if (endTurn != null) wantsToPlay = false;
 
-            if (player.StockPile.PileIsEmpty)
-            {
-                // player won
-                return;
-            }
+
+            if (player.StockPile.PileIsEmpty) return;
 
             if (player.Hand.CardsInHand == 0)
             {
@@ -105,6 +202,7 @@ public class Game
         }
 
         // discard card 
+        DiscardCard(player);
     }
 
     public void StartGame()
@@ -113,11 +211,12 @@ public class Game
         {
             foreach (Player player in Players)
             {
+                Console.WriteLine($"{player.Name}'s turn");
                 PlayersTurn(player);
 
                 if (player.StockPile.PileIsEmpty)
                 {
-                    // player won
+                    Console.WriteLine($"{player.Name} won!");
                     return;
                 }
             }
