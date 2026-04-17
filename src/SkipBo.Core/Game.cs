@@ -6,6 +6,9 @@ public class Game
     private Player[] Players { get; init; }
     private BuildPile[] BuildPiles { get; init; }
 
+    private const int MIN_STOCK_PILE_COUNT = 1;
+    private const int MAX_STOCK_PILE_COUNT = 30;
+
 
     private void TopUpPlayerHand(Player player)
     {
@@ -123,6 +126,11 @@ public class Game
 
     public Game(string[] names, int stockPileSize)
     {
+        if (stockPileSize < MIN_STOCK_PILE_COUNT || stockPileSize > MAX_STOCK_PILE_COUNT)
+        {
+            throw new ArgumentOutOfRangeException($"Stock pile size must be between {MIN_STOCK_PILE_COUNT} and {MAX_STOCK_PILE_COUNT} (both inclusive)");
+        }
+
         DrawPile = new DrawPile();
         BuildPiles = [new BuildPile(), new BuildPile(), new BuildPile(), new BuildPile()];
         Players = names.Select(n => new Player(n, new StockPile(DrawPile, stockPileSize))).ToArray();
