@@ -5,15 +5,32 @@ public class Game
     private DrawPile DrawPile { get; init; }
     private Player[] Players { get; init; }
     private BuildPile[] BuildPiles { get; init; }
+    private InactivePile InactivePile { get; init; }
 
     private const int MIN_STOCK_PILE_COUNT = 1;
     private const int MAX_STOCK_PILE_COUNT = 30;
 
+    private void RestockDrawPile()
+    {
+        List<Card> cardsAlreadyPlayed = InactivePile.ClearPile();
+        DrawPile.ShuffleCardsIntoPile(cardsAlreadyPlayed);
+    }
+
+    private void ResetBuildPile(BuildPile buildPile)
+    {
+        if (!buildPile.PileIsFull) throw new InvalidOperationException("Build pile is not full and should not be cleared");
+        InactivePile.AddCardsToPile(buildPile.ClearPile());
+    }
 
     private void TopUpPlayerHand(Player player)
     {
         while (player.Hand.CardsInHand < Hand.MAX_CARDS_IN_HAND)
         {
+            if (DrawPile.CardsInPile == 0)
+            {
+                RestockDrawPile();
+            }
+
             Card card = DrawPile.Draw();
             player.Hand.AddCard(card);
         }
@@ -233,5 +250,6 @@ public class Game
         DrawPile = new DrawPile();
         BuildPiles = [new BuildPile(), new BuildPile(), new BuildPile(), new BuildPile()];
         Players = names.Select(n => new Player(n, new StockPile(DrawPile, stockPileSize))).ToArray();
+        InactivePile = new InactivePile();
     }
 }

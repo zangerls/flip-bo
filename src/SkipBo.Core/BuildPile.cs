@@ -21,17 +21,14 @@ public class BuildPile : Pile, IPeekable
 
             cards.Add(card);
         }
-
-        if (PileIsFull)
-        {
-            ClearPile();
-        }
     }
 
     public new Card GetTopCard() => base.GetTopCard();
 
-    private void ClearPile()
+    public List<Card> ClearPile()
     {
+        List<Card> cardsToReturn = [.. cards];
         cards.Clear();
+        return cardsToReturn;
     }
 }

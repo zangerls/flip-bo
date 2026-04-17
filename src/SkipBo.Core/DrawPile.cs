@@ -5,6 +5,12 @@ public class DrawPile : Pile, IDrawable
     private static readonly Random random = new Random();
     public new Card Draw() => base.Draw();
 
+    public void ShuffleCardsIntoPile(List<Card> incomingCards)
+    {
+        cards.AddRange(incomingCards);
+        Shuffle();
+    }
+
     private void Initialize()
     {
         for (int cardValue = 1; cardValue <= 12; cardValue++)
