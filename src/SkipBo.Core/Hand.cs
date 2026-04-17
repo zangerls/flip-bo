@@ -6,6 +6,7 @@ public class Hand
     private List<Card> cards = new List<Card>();
     public IReadOnlyList<Card> Cards => cards;
     public int CardsInHand => cards.Count;
+    public bool CardIsInHand(Card card) => cards.Contains(card);
 
     public void PlayCard(Card card)
     {
