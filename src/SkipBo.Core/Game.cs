@@ -93,18 +93,18 @@ public class Game
     }
 
     private static void PlayHandCard(Hand hand, Card card, BuildPile buildPile)
-        {
+    {
         if (!hand.CardIsInHand(card))
         {
             throw new InvalidOperationException("Card is not in hand");
         }
 
-            hand.PlayCard(card);
+        hand.PlayCard(card);
         buildPile.AddCard(card);
     }
 
     private static void PlayDiscardPileCard(DiscardPile discardPile, BuildPile buildPile)
-        {
+    {
         Card topCard = discardPile.Draw();
         buildPile.AddCard(topCard);
     }
@@ -113,7 +113,7 @@ public class Game
     {
         Card topCard = stockPile.Draw();
         buildPile.AddCard(topCard);
-        }
+    }
 
     private static void DiscardHandCard(Hand hand, Card card, DiscardPile discardPile)
     {
@@ -121,30 +121,82 @@ public class Game
         discardPile.AddCard(card);
     }
 
-    private void PlayCard(Player player) { }
     private static bool PlayerCanPlay(CardPlayOptions handOpts, CardPlayOptions discardPileOpts, List<int> stockPileOpts)
     {
         return handOpts.Count + discardPileOpts.Count + stockPileOpts.Count > 0;
     }
+
+    private void PlayerMove(Player player, List<int> stockPileOpts, CardPlayOptions handOpts, CardPlayOptions discardPileOpts, ref bool wantsToPlay)
+    {
+        Console.WriteLine("What card do you want to play?");
+
+        if (stockPileOpts.Count > 0)
+        {
+            Console.WriteLine($"--(S)tock pile-- Top Card: {player.StockPile.GetTopCard()}, Available build pile indices: {string.Join(", ", stockPileOpts)}");
+        }
+
+        if (handOpts.Count > 0)
+        {
+            Console.WriteLine($"--(H)and-- {string.Join(" || ", handOpts.Select(item => $"{item.Key} on build pile {string.Join(", ", item.Value)}"))}");
+        }
+
+        if (discardPileOpts.Count > 0)
+        {
+            Console.WriteLine($"--(D)iscard piles-- {string.Join(" || ", discardPileOpts.Select((item, i) => $"{item.Key} from pile ({i}) on build pile {string.Join(", ", item.Value)}"))}");
+        }
+
+        Console.WriteLine("(X) Skip turn");
+
+        string? cardSourceInput = Console.ReadLine();
+
+        if (cardSourceInput == "X")
+        {
+            wantsToPlay = false;
+        }
+        else
+        {
+            switch (cardSourceInput)
+            {
+                case "S":
+                    Console.WriteLine($"Pick the stock pile: {string.Join(", ", stockPileOpts)}");
+                    string? buildPileInput = Console.ReadLine();
+                    int buildPileIndex = int.Parse(buildPileInput);
+
+                    PlayStockPileCard(player.StockPile, BuildPiles[buildPileIndex]);
+                    break;
+                case "H":
+                    Console.WriteLine($"Pick a hand card: {string.Join(" || ", handOpts.Select(item => $"{item.Key} on build pile {string.Join(", ", item.Value)}"))}");
+                    string? handCardInput = Console.ReadLine();
+                    int handCardValue = int.Parse(handCardInput);
+
+                    Console.WriteLine($"Pick a stock pile: {string.Join(", ", handOpts.Where(item => item.Key.Value == handCardValue).Select(item => string.Join(", ", item.Value)))}");
+                    buildPileInput = Console.ReadLine();
+                    buildPileIndex = int.Parse(buildPileInput);
+
+                    PlayHandCard(player.Hand, new Card(handCardValue), BuildPiles[buildPileIndex]);
+                    break;
+                case "D":
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException("Enter one of S, H or D");
+            }
+        }
+    }
+
     private void PlayersTurn(Player player)
     {
         TopUpPlayerHand(player);
 
         CardPlayOptions playableHandCards = HandCardPlayOptions(player);
         CardPlayOptions playableDiscardPileCards = DiscardPilePlayOptions(player);
-        List<int> stockPileTopCardOptions = StockPilePlayOptions(player);
+        List<int> playableStockPileCards = StockPilePlayOptions(player);
 
-        bool canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, stockPileTopCardOptions);
+        bool canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, playableStockPileCards);
         bool wantsToPlay = true;
 
-        while (canPlay && wantsToPlay)
+        while (canPlay && wantsToPlay && !player.StockPile.PileIsEmpty)
         {
-            // play a card or purposefully don't
-            PlayCard(player);
-            Console.WriteLine("Press any key to end your turn");
-            string? endTurn = Console.ReadLine();
-            if (endTurn != null) wantsToPlay = false;
-
+            PlayerMove(player, playableStockPileCards, playableHandCards, playableDiscardPileCards, ref wantsToPlay);
 
             if (player.StockPile.PileIsEmpty) return;
 
@@ -156,12 +208,23 @@ public class Game
 
             playableHandCards = HandCardPlayOptions(player);
             playableDiscardPileCards = DiscardPilePlayOptions(player);
-            stockPileTopCardOptions = StockPilePlayOptions(player);
-            canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, stockPileTopCardOptions);
+            playableStockPileCards = StockPilePlayOptions(player);
+            canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, playableStockPileCards);
         }
 
-        // discard card 
-        DiscardCard(player);
+        Console.WriteLine("What card do you want to discard?");
+        Console.WriteLine(string.Join(", ", player.Hand.Cards));
+
+        string? discardCardInput = Console.ReadLine();
+        int discardCardValue = int.Parse(discardCardInput);
+
+        Console.WriteLine("On what discard pile?");
+        Console.WriteLine(string.Join("-", player.DiscardPiles.Select((dp, i) => $"Pile ({i}): {(dp.CardsInPile > 0 ? dp.GetTopCard() : "Empty")}")));
+
+        string? discardPileInput = Console.ReadLine();
+        int discardPileIndex = int.Parse(discardPileInput);
+
+        DiscardHandCard(player.Hand, new Card(discardCardValue), player.DiscardPiles[discardPileIndex]);
     }
 
     public void StartGame()
