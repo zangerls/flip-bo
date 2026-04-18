@@ -176,16 +176,10 @@ public class Game
         player.DiscardPiles[discardPileIndex].AddCard(discardedCard);
     }
 
-    private void PlayCard(Player player)
+    private void PlayCard(Player player) { }
+    private static bool PlayerCanPlay(CardPlayOptions handOpts, CardPlayOptions discardPileOpts, List<int> stockPileOpts)
     {
-        Console.WriteLine("Build piles you can play your stock pile top card on:");
-        Console.WriteLine(string.Join(", ", StockPilePlayOptions(player)));
-
-        Console.WriteLine("Cards you can play from your hand:");
-        Console.WriteLine(string.Join(", ", HandCardPlayOptions(player).Select(item => $"Card {item.Key} on build piles {string.Join(", ", item.Value)}")));
-
-        Console.WriteLine("Cards you can play from your discard piles:");
-        Console.WriteLine(string.Join(", ", DiscardPilePlayOptions(player).Select(item => $"Card {item.Key} on build piles {string.Join(", ", item.Value)}")));
+        return handOpts.Count + discardPileOpts.Count + stockPileOpts.Count > 0;
     }
     private void PlayersTurn(Player player)
     {
@@ -194,15 +188,11 @@ public class Game
         CardPlayOptions playableHandCards = HandCardPlayOptions(player);
         CardPlayOptions playableDiscardPileCards = DiscardPilePlayOptions(player);
         List<int> stockPileTopCardOptions = StockPilePlayOptions(player);
+
+        bool canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, stockPileTopCardOptions);
         bool wantsToPlay = true;
 
-        while (
-            (
-                playableHandCards.Count +
-                playableDiscardPileCards.Count +
-                stockPileTopCardOptions.Count
-            ) > 0 && wantsToPlay
-        )
+        while (canPlay && wantsToPlay)
         {
             // play a card or purposefully don't
             PlayCard(player);
