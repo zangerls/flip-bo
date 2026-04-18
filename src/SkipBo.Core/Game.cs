@@ -176,7 +176,7 @@ public class Game
                     PlayHandCard(player.Hand, new Card(handCardValue), BuildPiles[buildPileIndex]);
                     break;
                 case "D":
-                    break;
+                    throw new NotImplementedException("Cannot play from discard pile yet");
                 default:
                     throw new ArgumentOutOfRangeException("Enter one of S, H or D");
             }
