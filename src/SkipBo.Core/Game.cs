@@ -1,5 +1,7 @@
 namespace SkipBo.Core;
 
+using CardPlayOptions = Dictionary<Card, List<int>>;
+
 public class Game
 {
     private DrawPile DrawPile { get; init; }
@@ -45,9 +47,9 @@ public class Game
             .ToList();
     }
 
-    private Dictionary<Card, List<int>> HandCardPlayOptions(Player player)
+    private CardPlayOptions HandCardPlayOptions(Player player)
     {
-        Dictionary<Card, List<int>> options = new Dictionary<Card, List<int>>();
+        CardPlayOptions options = new CardPlayOptions();
 
         foreach (Card handCard in player.Hand.Cards)
         {
@@ -63,9 +65,9 @@ public class Game
         return options;
     }
 
-    private Dictionary<Card, List<int>> DiscardPilePlayOptions(Player player)
+    private CardPlayOptions DiscardPilePlayOptions(Player player)
     {
-        Dictionary<Card, List<int>> options = new Dictionary<Card, List<int>>();
+        CardPlayOptions options = new CardPlayOptions();
 
         foreach (DiscardPile discardPile in player.DiscardPiles)
         {
@@ -189,8 +191,8 @@ public class Game
     {
         TopUpPlayerHand(player);
 
-        Dictionary<Card, List<int>> playableHandCards = HandCardPlayOptions(player);
-        Dictionary<Card, List<int>> playableDiscardPileCards = DiscardPilePlayOptions(player);
+        CardPlayOptions playableHandCards = HandCardPlayOptions(player);
+        CardPlayOptions playableDiscardPileCards = DiscardPilePlayOptions(player);
         List<int> stockPileTopCardOptions = StockPilePlayOptions(player);
         bool wantsToPlay = true;
 
