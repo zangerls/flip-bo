@@ -208,6 +208,11 @@ public class Game
                 TopUpPlayerHand(player);
                 continue;
             }
+
+            playableHandCards = HandCardPlayOptions(player);
+            playableDiscardPileCards = DiscardPilePlayOptions(player);
+            stockPileTopCardOptions = StockPilePlayOptions(player);
+            canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, stockPileTopCardOptions);
         }
 
         // discard card 
