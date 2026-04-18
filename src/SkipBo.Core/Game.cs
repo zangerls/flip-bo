@@ -92,88 +92,33 @@ public class Game
         return GetValidBuildPileIndices(player.StockPile.GetTopCard());
     }
 
-    private Card PickCardFromHand(Hand hand)
-    {
-        if (hand.CardsInHand == 0)
+    private static void PlayHandCard(Hand hand, Card card, BuildPile buildPile)
         {
-            throw new InvalidOperationException("No cards in hand");
+        if (!hand.CardIsInHand(card))
+        {
+            throw new InvalidOperationException("Card is not in hand");
         }
 
-        Console.WriteLine("Pick a card from your hand");
-        Console.WriteLine(string.Join(", ", hand.Cards));
-        string? input = Console.ReadLine();
-
-        if (input == null)
-        {
-            Console.WriteLine("Please enter a card from your hand");
-            return PickCardFromHand(hand);
-        }
-
-        if (int.TryParse(input, out int cardValue))
-        {
-            Card card;
-            try
-            {
-                card = new Card(cardValue);
-
-            }
-            catch (ArgumentOutOfRangeException e)
-            {
-                Console.WriteLine(e.Message);
-                return PickCardFromHand(hand);
-            }
-
-            if (!hand.CardIsInHand(card))
-            {
-                Console.WriteLine("You don't have that card");
-                return PickCardFromHand(hand);
-            }
             hand.PlayCard(card);
-            return card;
-        }
-
-        Console.WriteLine("Please enter a valid integer");
-        return PickCardFromHand(hand);
+        buildPile.AddCard(card);
     }
 
-    private int PickDiscardPile()
-    {
-        Console.WriteLine("Pick a discard pile (1-4)");
-
-        string? input = Console.ReadLine();
-        if (input == null)
+    private static void PlayDiscardPileCard(DiscardPile discardPile, BuildPile buildPile)
         {
-            Console.WriteLine("Please enter a number");
-            return PickDiscardPile();
-        }
-
-        if (int.TryParse(input, out int index))
-        {
-            if (index < 1 || index > 4)
-            {
-                Console.WriteLine("Pick a number between 1 and 4");
-                return PickDiscardPile();
-            }
-            return index - 1;
-        }
-
-        Console.WriteLine("Enter a valid number");
-        return PickDiscardPile();
+        Card topCard = discardPile.Draw();
+        buildPile.AddCard(topCard);
     }
-    private void DiscardCard(Player player)
+
+    private static void PlayStockPileCard(StockPile stockPile, BuildPile buildPile)
     {
-        if (player.Hand.CardsInHand == 0)
-        {
-            throw new InvalidOperationException("No cards in hand");
+        Card topCard = stockPile.Draw();
+        buildPile.AddCard(topCard);
         }
 
-        Console.WriteLine($"What card do you want to discard?");
-        Card discardedCard = PickCardFromHand(player.Hand);
-
-        Console.WriteLine("What discard pile do you want to play it on?");
-        int discardPileIndex = PickDiscardPile();
-
-        player.DiscardPiles[discardPileIndex].AddCard(discardedCard);
+    private static void DiscardHandCard(Hand hand, Card card, DiscardPile discardPile)
+    {
+        hand.PlayCard(card);
+        discardPile.AddCard(card);
     }
 
     private void PlayCard(Player player) { }
