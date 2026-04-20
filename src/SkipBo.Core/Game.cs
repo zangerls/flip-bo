@@ -8,6 +8,7 @@ public class Game
     private Player[] Players { get; init; }
     private BuildPile[] BuildPiles { get; init; }
     private InactivePile InactivePile { get; init; }
+    private int PlayerTurnIndex { get; set; }
 
     private void RestockDrawPile()
     {
@@ -281,8 +282,10 @@ public class Game
     {
         while (true)
         {
-            foreach (Player player in Players)
+            for (int i = 0; i < Players.Length; i++)
             {
+                PlayerTurnIndex = i;
+                Player player = Players[i];
                 Console.WriteLine($"{player.Name}'s turn");
                 PlayersTurn(player);
 
