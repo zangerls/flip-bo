@@ -4,7 +4,7 @@ record GameDiscardPileDto(Card? TopCard);
 
 record GamePlayerDto(string Name, int StockPileSize, Card? StockPileTopCard, int HandSize, GameDiscardPileDto[] DiscardPileDtos);
 
-record GameBuildPileDto(Card? TopCard);
+record GameBuildPileDto(int size);
 
 record GameStateDto(
     GamePlayerDto[] PlayerDtos,

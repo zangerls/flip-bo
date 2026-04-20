@@ -35,7 +35,7 @@ app.MapGet("/state", (Game game) =>
                 )
         ).ToArray(),
         state.CurrentPlayerIndex,
-        state.BuildPiles.Select(bp => new GameBuildPileDto(bp.CardsInPile == 0 ? null : bp.GetTopCard())).ToArray()
+        state.BuildPiles.Select(bp => new GameBuildPileDto(bp.CardsInPile)).ToArray()
     );
 })
 .WithName("GetGameState");
