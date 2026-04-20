@@ -1,0 +1,1 @@
+record PlayFromHandDto(int BuildPileIndex, int CardValue);

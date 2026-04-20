@@ -1,0 +1,1 @@
+record PlayFromStockDto(int BuildPileIndex);

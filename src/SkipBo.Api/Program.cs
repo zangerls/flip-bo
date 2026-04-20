@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using SkipBo.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,18 +42,84 @@ app.MapGet("/state", (Game game) =>
 
 app.MapGet("/players/{index:int}", (int index, Game game) =>
 {
-    Player player = game.GetPlayerByIndex(index);
+    try
+    {
+        Player player = game.GetPlayerByIndex(index);
 
-    return new PlayerStateDto(
-        player.Name,
-        player.StockPile.CardsInPile,
-        player.StockPile.CardsInPile == 0 ? null : player.StockPile.GetTopCard(),
-        player.DiscardPiles.Select(dp => new PlayerDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard(), dp.Cards.ToList())).ToArray(),
-        new PlayerHandDto(player.Hand.Cards.ToList()),
-        game.PlayerTurnIndex == index
-    );
-
+        return Results.Ok(
+            new PlayerStateDto(
+                player.Name,
+                player.StockPile.CardsInPile,
+                player.StockPile.CardsInPile == 0 ? null : player.StockPile.GetTopCard(),
+                player.DiscardPiles.Select(dp => new PlayerDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard(), dp.Cards.ToList())).ToArray(),
+                new PlayerHandDto(player.Hand.Cards.ToList()),
+                game.PlayerTurnIndex == index
+            )
+        );
+    }
+    catch (ArgumentOutOfRangeException e)
+    {
+        return Results.NotFound(e.Message);
+    }
 })
 .WithName("GetPlayerByIndex");
+
+app.MapPost("/players/{index:int}/play/stock", (int index, PlayFromStockDto body, Game game) =>
+{
+    try
+    {
+        game.PlayFromStock(index, body.BuildPileIndex);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException e)
+    {
+        return Results.BadRequest(e.Message);
+    }
+})
+.WithName("PlayFromStock");
+
+app.MapPost("/players/{index:int}/play/hand", (int index, PlayFromHandDto body, Game game) =>
+{
+    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest("Invalid card value");
+    try
+    {
+        game.PlayFromHand(index, new Card(body.CardValue), body.BuildPileIndex);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException e)
+    {
+        return Results.BadRequest(e.Message);
+    }
+})
+.WithName("PlayFromHand");
+
+app.MapPost("/players/{index:int}/play/discard", (int index, PlayFromDiscardDto body, Game game) =>
+{
+    try
+    {
+        game.PlayFromDiscard(index, body.DiscardPileIndex, body.BuildPileIndex);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException e)
+    {
+        return Results.BadRequest(e.Message);
+    }
+})
+.WithName("PlayFromDiscard");
+
+app.MapPost("/players/{index:int}/discard", (int index, DiscardDto body, Game game) =>
+{
+    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest("Invalid card value");
+    try
+    {
+        game.Discard(index, new Card(body.CardValue), body.DiscardPileIndex);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException e)
+    {
+        return Results.BadRequest(e.Message);
+    }
+})
+.WithName("Discard");
 
 app.Run();

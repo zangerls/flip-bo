@@ -6,10 +6,11 @@ public record Card
     public const int Min = 1;
     public const int Max = 12;
     public int Value { get; init; }
+    public static bool IsValidCard(int value) => value == Wild || (value >= Min && value <= Max);
 
     public Card(int value)
     {
-        if (value != Wild && (value < Min || value > Max))
+        if (!IsValidCard(value))
         {
             throw new ArgumentOutOfRangeException($"Value must be a wild ({Wild}) or between {Min} and {Max} (both inclusive)");
         }

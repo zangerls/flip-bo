@@ -1,0 +1,1 @@
+record PlayFromDiscardDto(int BuildPileIndex, int DiscardPileIndex);

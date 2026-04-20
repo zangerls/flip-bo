@@ -1,0 +1,1 @@
+record DiscardDto(int CardValue, int DiscardPileIndex);
