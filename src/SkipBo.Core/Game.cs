@@ -41,8 +41,8 @@ public class Game
     private List<int> GetValidBuildPileIndices(Card card)
     {
         return BuildPiles
-            .Select((bp, i) => new { Value = bp.CardsInPile, Index = i, bp.PileIsFull })
-            .Where(item => (card.Value == Card.Wild || card.Value - item.Value == 1) && !item.PileIsFull)
+            .Select((bp, i) => new { BuildPile = bp, Index = i })
+            .Where(item => item.BuildPile.CanPlayCard(card))
             .Select(item => item.Index)
             .ToList();
     }
