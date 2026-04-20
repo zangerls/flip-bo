@@ -315,5 +315,11 @@ public class Game
             TopUpPlayerHand(player);
         }
     }
+
+    public record GameState(Player[] Players, BuildPile[] BuildPiles, int CurrentPlayerIndex);
+
+    public GameState GetGameState()
+    {
+        return new GameState(Players, BuildPiles, PlayerTurnIndex);
     }
 }

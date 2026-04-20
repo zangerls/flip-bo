@@ -1,8 +1,11 @@
+using SkipBo.Core;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<Game>(new Game(["Player 1", "Player 2"], 20));
 
 var app = builder.Build();
 
@@ -14,28 +17,26 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapGet("/state", (Game game) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var state = game.GetGameState();
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    return new GameStateDto(
+        state.Players.Select(
+            p => new PlayerDto(
+                p.Name,
+                p.StockPile.CardsInPile,
+                p.StockPile.CardsInPile == 0 ? null : p.StockPile.GetTopCard(),
+                p.Hand.CardsInHand,
+                p.DiscardPiles
+                    .Select(dp => new DiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard()))
+                    .ToArray()
+                )
+        ).ToArray(),
+        state.CurrentPlayerIndex,
+        state.BuildPiles.Select(bp => new BuildPileDto(bp.CardsInPile == 0 ? null : bp.GetTopCard())).ToArray()
+    );
 })
-.WithName("GetWeatherForecast");
+.WithName("GetGameState");
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
