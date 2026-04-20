@@ -62,22 +62,22 @@ public class Game
         return options;
     }
 
-    private CardPlayOptions DiscardPilePlayOptions(Player player)
+    private Dictionary<int, List<int>> DiscardPilePlayOptions(Player player)
     {
-        CardPlayOptions options = new CardPlayOptions();
+        Dictionary<int, List<int>> options = new();
 
-        foreach (DiscardPile discardPile in player.DiscardPiles)
+        for (int i = 0; i < player.DiscardPiles.Length; i++)
         {
+            DiscardPile discardPile = player.DiscardPiles[i];
             if (discardPile.CardsInPile == 0) continue;
 
             Card topCard = discardPile.GetTopCard();
-            if (options.ContainsKey(topCard)) continue;
 
             List<int> validPileIndices = GetValidBuildPileIndices(topCard);
 
             if (validPileIndices.Count > 0)
             {
-                options[topCard] = validPileIndices;
+                options[i] = validPileIndices;
             }
         }
         return options;
@@ -143,7 +143,7 @@ public class Game
         discardPile.AddCard(card);
     }
 
-    private static bool PlayerCanPlay(CardPlayOptions handOpts, CardPlayOptions discardPileOpts, List<int> stockPileOpts)
+    private static bool PlayerCanPlay(CardPlayOptions handOpts, Dictionary<int, List<int>> discardPileOpts, List<int> stockPileOpts)
     {
         return handOpts.Count + discardPileOpts.Count + stockPileOpts.Count > 0;
     }
@@ -168,7 +168,7 @@ public class Game
         return tryReadCardInput();
     }
 
-    private void PlayerMove(Player player, List<int> stockPileOpts, CardPlayOptions handOpts, CardPlayOptions discardPileOpts, ref bool wantsToPlay)
+    private void PlayerMove(Player player, List<int> stockPileOpts, CardPlayOptions handOpts, Dictionary<int, List<int>> discardPileOpts, ref bool wantsToPlay)
     {
         Console.WriteLine("What card do you want to play?");
 
@@ -184,7 +184,7 @@ public class Game
 
         if (discardPileOpts.Count > 0)
         {
-            Console.WriteLine($"--(D)iscard piles-- {string.Join(" || ", discardPileOpts.Select((item, i) => $"{item.Key} from pile ({i}) on build pile {string.Join(", ", item.Value)}"))}");
+            Console.WriteLine($"--(D)iscard piles-- {string.Join(" || ", discardPileOpts.Select((item) => $"{player.DiscardPiles[item.Key].GetTopCard()} from pile ({item.Key}) on build pile {string.Join(", ", item.Value)}"))}");
         }
 
         Console.WriteLine("(X) Skip turn");
@@ -223,7 +223,16 @@ public class Game
                     PlayHandCard(player.Hand, handCardToPlay, BuildPiles[buildPileIndex]);
                     break;
                 case "d":
-                    throw new NotImplementedException("Cannot play from discard pile yet");
+                    Console.WriteLine($"Pick a discard pile: {string.Join(" || ", discardPileOpts.Select(item => $"{player.DiscardPiles[item.Key].GetTopCard()} from discard pile ({item.Key})"))}");
+                    string? discardPileInput = Console.ReadLine();
+                    int discardPileIndex = int.Parse(discardPileInput);
+
+                    Console.WriteLine($"Pick a stock pile: {string.Join(", ", discardPileOpts.Where(item => item.Key == discardPileIndex).Select(item => string.Join(", ", item.Value)))}");
+                    buildPileInput = Console.ReadLine();
+                    buildPileIndex = int.Parse(buildPileInput);
+
+                    PlayDiscardPileCard(player.DiscardPiles[discardPileIndex], BuildPiles[buildPileIndex]);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException("Enter one of S/s, H/h, D/d or X/x");
             }
@@ -243,7 +252,7 @@ public class Game
         TopUpPlayerHand(player);
 
         CardPlayOptions playableHandCards = HandCardPlayOptions(player);
-        CardPlayOptions playableDiscardPileCards = DiscardPilePlayOptions(player);
+        Dictionary<int, List<int>> playableDiscardPileCards = DiscardPilePlayOptions(player);
         List<int> playableStockPileCards = StockPilePlayOptions(player);
 
         bool canPlay = PlayerCanPlay(playableHandCards, playableDiscardPileCards, playableStockPileCards);
