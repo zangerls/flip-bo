@@ -105,12 +105,20 @@ public class Game
 
     private static void PlayDiscardPileCard(DiscardPile discardPile, BuildPile buildPile)
     {
+        if (discardPile.CardsInPile == 0)
+        {
+            throw new InvalidOperationException("Discard pile is empty");
+        }
         Card topCard = discardPile.Draw();
         buildPile.AddCard(topCard);
     }
 
     private static void PlayStockPileCard(StockPile stockPile, BuildPile buildPile)
     {
+        if (stockPile.CardsInPile == 0)
+        {
+            throw new InvalidOperationException("Stock pile is empty");
+        }
         Card topCard = stockPile.Draw();
         buildPile.AddCard(topCard);
     }
