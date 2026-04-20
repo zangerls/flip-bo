@@ -306,5 +306,11 @@ public class Game
         BuildPiles = [new BuildPile(), new BuildPile(), new BuildPile(), new BuildPile()];
         Players = names.Select(n => new Player(n, new StockPile(DrawPile, stockPileSize))).ToArray();
         InactivePile = new InactivePile();
+
+        foreach (Player player in Players)
+        {
+            TopUpPlayerHand(player);
+        }
+    }
     }
 }
