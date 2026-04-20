@@ -1,0 +1,6 @@
+@SkipBo.Api_HostAddress = http://localhost:5022
+
+GET {{SkipBo.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
