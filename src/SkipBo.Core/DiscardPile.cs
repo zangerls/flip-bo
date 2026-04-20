@@ -12,7 +12,8 @@ public class DiscardPile : Pile, IDrawable, IPeekable
 
     public override string ToString()
     {
-        return string.Join(", ", cards);
+        var stack = new List<Card>(cards);
+        stack.Reverse();
+        return $"Top-to-bottom: {string.Join(", ", stack)}";
     }
-
 }
