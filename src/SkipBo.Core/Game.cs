@@ -1,7 +1,5 @@
 namespace SkipBo.Core;
 
-using CardPlayOptions = Dictionary<Card, List<int>>;
-
 public class Game
 {
     private DrawPile DrawPile { get; init; }
@@ -47,9 +45,10 @@ public class Game
             .ToList();
     }
 
-    private CardPlayOptions HandCardPlayOptions(Player player)
+    public Dictionary<Card, List<int>> GetHandCardPlayOptions(int playerIndex)
     {
-        CardPlayOptions options = new CardPlayOptions();
+        Dictionary<Card, List<int>> options = new();
+        Player player = Players[playerIndex];
 
         foreach (Card handCard in player.Hand.Cards)
         {
@@ -65,9 +64,10 @@ public class Game
         return options;
     }
 
-    private Dictionary<int, List<int>> DiscardPilePlayOptions(Player player)
+    public Dictionary<int, List<int>> GetDiscardPilePlayOptions(int playerIndex)
     {
         Dictionary<int, List<int>> options = new();
+        Player player = Players[playerIndex];
 
         for (int i = 0; i < player.DiscardPiles.Length; i++)
         {
@@ -86,8 +86,9 @@ public class Game
         return options;
     }
 
-    private List<int> StockPilePlayOptions(Player player)
+    public List<int> GetStockPilePlayOptions(int playerIndex)
     {
+        Player player = Players[playerIndex];
         if (player.StockPile.PileIsEmpty) return [];
         return GetValidBuildPileIndices(player.StockPile.GetTopCard());
     }
@@ -131,13 +132,14 @@ public class Game
         {
             throw new InvalidOperationException("Stock pile is empty");
         }
-        Card topCard = stockPile.Draw();
+        Card topCardPeek = stockPile.GetTopCard();
 
-        if (!buildPile.CanPlayCard(topCard))
+        if (!buildPile.CanPlayCard(topCardPeek))
         {
-            throw new InvalidOperationException($"Cannot play {topCard} from stock pile on build pile showing {buildPile.GetTopCard()}");
+            throw new InvalidOperationException($"Cannot play {topCardPeek} from stock pile on build pile showing {buildPile.GetTopCard()}");
         }
 
+        Card topCard = stockPile.Draw();
         buildPile.AddCard(topCard);
     }
 
