@@ -37,63 +37,6 @@ public class Game
         }
     }
 
-    private List<int> GetValidBuildPileIndices(Card card)
-    {
-        return BuildPiles
-            .Select((bp, i) => new { BuildPile = bp, Index = i })
-            .Where(item => item.BuildPile.CanPlayCard(card))
-            .Select(item => item.Index)
-            .ToList();
-    }
-
-    public Dictionary<Card, List<int>> GetHandCardPlayOptions(int playerIndex)
-    {
-        Dictionary<Card, List<int>> options = new();
-        Player player = Players[playerIndex];
-
-        foreach (Card handCard in player.Hand.Cards)
-        {
-            if (options.ContainsKey(handCard)) continue;
-
-            List<int> validPileIndices = GetValidBuildPileIndices(handCard);
-
-            if (validPileIndices.Count > 0)
-            {
-                options[handCard] = validPileIndices;
-            }
-        }
-        return options;
-    }
-
-    public Dictionary<int, List<int>> GetDiscardPilePlayOptions(int playerIndex)
-    {
-        Dictionary<int, List<int>> options = new();
-        Player player = Players[playerIndex];
-
-        for (int i = 0; i < player.DiscardPiles.Length; i++)
-        {
-            DiscardPile discardPile = player.DiscardPiles[i];
-            if (discardPile.CardsInPile == 0) continue;
-
-            Card topCard = discardPile.GetTopCard();
-
-            List<int> validPileIndices = GetValidBuildPileIndices(topCard);
-
-            if (validPileIndices.Count > 0)
-            {
-                options[i] = validPileIndices;
-            }
-        }
-        return options;
-    }
-
-    public List<int> GetStockPilePlayOptions(int playerIndex)
-    {
-        Player player = Players[playerIndex];
-        if (player.StockPile.PileIsEmpty) return [];
-        return GetValidBuildPileIndices(player.StockPile.GetTopCard());
-    }
-
     private static void PlayHandCard(Hand hand, Card card, BuildPile buildPile)
     {
         if (!hand.CardIsInHand(card))
