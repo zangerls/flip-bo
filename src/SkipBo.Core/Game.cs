@@ -227,6 +227,14 @@ public class Game
                 default:
                     throw new ArgumentOutOfRangeException("Enter one of S/s, H/h, D/d or X/x");
             }
+
+            foreach (BuildPile buildPile in BuildPiles)
+            {
+                if (buildPile.PileIsFull)
+                {
+                    ResetBuildPile(buildPile);
+                }
+            }
         }
     }
 
