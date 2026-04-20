@@ -16,6 +16,13 @@ public record Card
         Value = value;
     }
 
+    public bool ProvidedCardCanBePlayed(Card card)
+    {
+        if (Value == Max) return false;
+        if (card.Value == Wild) return true;
+        return card.Value - Value == 1;
+    }
+
     public override string ToString()
     {
         if (Value == -1) return "SkipBo";
