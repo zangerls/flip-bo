@@ -9,9 +9,6 @@ public class Game
     private BuildPile[] BuildPiles { get; init; }
     private InactivePile InactivePile { get; init; }
 
-    private const int MIN_STOCK_PILE_COUNT = 1;
-    private const int MAX_STOCK_PILE_COUNT = 30;
-
     private void RestockDrawPile()
     {
         List<Card> cardsAlreadyPlayed = InactivePile.ClearPile();
@@ -279,9 +276,9 @@ public class Game
 
     public Game(string[] names, int stockPileSize)
     {
-        if (stockPileSize < MIN_STOCK_PILE_COUNT || stockPileSize > MAX_STOCK_PILE_COUNT)
+        if (stockPileSize < StockPile.MIN_STOCK_PILE_COUNT || stockPileSize > StockPile.MAX_STOCK_PILE_COUNT)
         {
-            throw new ArgumentOutOfRangeException($"Stock pile size must be between {MIN_STOCK_PILE_COUNT} and {MAX_STOCK_PILE_COUNT} (both inclusive)");
+            throw new ArgumentOutOfRangeException($"Stock pile size must be between {StockPile.MIN_STOCK_PILE_COUNT} and {StockPile.MAX_STOCK_PILE_COUNT} (both inclusive)");
         }
 
         DrawPile = new DrawPile();

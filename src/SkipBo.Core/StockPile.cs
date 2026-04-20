@@ -2,6 +2,8 @@ namespace SkipBo.Core;
 
 public class StockPile : Pile, IDrawable, IPeekable
 {
+    public const int MIN_STOCK_PILE_COUNT = 1;
+    public const int MAX_STOCK_PILE_COUNT = 30;
     public new Card Draw() => base.Draw();
     public bool PileIsEmpty => CardsInPile == 0;
 
