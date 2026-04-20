@@ -8,7 +8,7 @@ public class Game
     private Player[] Players { get; init; }
     private BuildPile[] BuildPiles { get; init; }
     private InactivePile InactivePile { get; init; }
-    private int PlayerTurnIndex { get; set; }
+    public int PlayerTurnIndex { get; private set; }
 
     private void RestockDrawPile()
     {
@@ -321,5 +321,14 @@ public class Game
     public GameState GetGameState()
     {
         return new GameState(Players, BuildPiles, PlayerTurnIndex);
+    }
+
+    public Player GetPlayerByIndex(int index)
+    {
+        if (index < 0 || index >= Players.Length)
+        {
+            throw new ArgumentOutOfRangeException($"Index out of range for players");
+        }
+        return Players[index];
     }
 }

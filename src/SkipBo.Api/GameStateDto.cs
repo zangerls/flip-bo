@@ -1,13 +1,13 @@
 using SkipBo.Core;
 
-record DiscardPileDto(Card? TopCard);
+record GameDiscardPileDto(Card? TopCard);
 
-record PlayerDto(string Name, int StockPileSize, Card? StockPileTopCard, int HandSize, DiscardPileDto[] DiscardPileDtos);
+record GamePlayerDto(string Name, int StockPileSize, Card? StockPileTopCard, int HandSize, GameDiscardPileDto[] DiscardPileDtos);
 
-record BuildPileDto(Card? TopCard);
+record GameBuildPileDto(Card? TopCard);
 
 record GameStateDto(
-    PlayerDto[] PlayerDtos,
+    GamePlayerDto[] PlayerDtos,
     int PlayerTurnIndex,
-    BuildPileDto[] BuildPileDtos
+    GameBuildPileDto[] BuildPileDtos
 );
