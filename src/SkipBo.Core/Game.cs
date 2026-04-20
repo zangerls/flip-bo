@@ -126,6 +126,25 @@ public class Game
         return handOpts.Count + discardPileOpts.Count + stockPileOpts.Count > 0;
     }
 
+    private Card tryReadCardInput()
+    {
+        string? input = Console.ReadLine();
+
+        if (input == null)
+        {
+            Console.WriteLine("Card cannot be null");
+            return tryReadCardInput();
+        }
+        if (input.ToLower() == "skipbo") return new Card(Card.Wild);
+
+        if (int.TryParse(input, out int result))
+        {
+            return new Card(result);
+        }
+
+        Console.WriteLine("Enter a valid card");
+        return tryReadCardInput();
+    }
     private void PlayerMove(Player player, List<int> stockPileOpts, CardPlayOptions handOpts, CardPlayOptions discardPileOpts, ref bool wantsToPlay)
     {
         Console.WriteLine("What card do you want to play?");
@@ -147,9 +166,15 @@ public class Game
 
         Console.WriteLine("(X) Skip turn");
 
-        string? cardSourceInput = Console.ReadLine();
+        string cardSourceInput = "";
+        while (cardSourceInput == "")
+        {
+            string? input = Console.ReadLine();
+            if (input == null) continue;
+            cardSourceInput = input.ToLower();
+        }
 
-        if (cardSourceInput == "X")
+        if (cardSourceInput == "x")
         {
             wantsToPlay = false;
         }
@@ -157,28 +182,27 @@ public class Game
         {
             switch (cardSourceInput)
             {
-                case "S":
+                case "s":
                     Console.WriteLine($"Pick the stock pile: {string.Join(", ", stockPileOpts)}");
                     string? buildPileInput = Console.ReadLine();
                     int buildPileIndex = int.Parse(buildPileInput);
 
                     PlayStockPileCard(player.StockPile, BuildPiles[buildPileIndex]);
                     break;
-                case "H":
+                case "h":
                     Console.WriteLine($"Pick a hand card: {string.Join(" || ", handOpts.Select(item => $"{item.Key} on build pile {string.Join(", ", item.Value)}"))}");
-                    string? handCardInput = Console.ReadLine();
-                    int handCardValue = int.Parse(handCardInput);
+                    Card handCardToPlay = tryReadCardInput();
 
-                    Console.WriteLine($"Pick a stock pile: {string.Join(", ", handOpts.Where(item => item.Key.Value == handCardValue).Select(item => string.Join(", ", item.Value)))}");
+                    Console.WriteLine($"Pick a stock pile: {string.Join(", ", handOpts.Where(item => item.Key == handCardToPlay).Select(item => string.Join(", ", item.Value)))}");
                     buildPileInput = Console.ReadLine();
                     buildPileIndex = int.Parse(buildPileInput);
 
-                    PlayHandCard(player.Hand, new Card(handCardValue), BuildPiles[buildPileIndex]);
+                    PlayHandCard(player.Hand, handCardToPlay, BuildPiles[buildPileIndex]);
                     break;
-                case "D":
+                case "d":
                     throw new NotImplementedException("Cannot play from discard pile yet");
                 default:
-                    throw new ArgumentOutOfRangeException("Enter one of S, H or D");
+                    throw new ArgumentOutOfRangeException("Enter one of S/s, H/h, D/d or X/x");
             }
         }
     }
