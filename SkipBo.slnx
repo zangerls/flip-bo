@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/SkipBo.Api/SkipBo.Api.csproj" />
     <Project Path="src/SkipBo.CLI/SkipBo.CLI.csproj" />
     <Project Path="src/SkipBo.Core/SkipBo.Core.csproj" />
   </Folder>
