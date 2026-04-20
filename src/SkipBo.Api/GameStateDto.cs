@@ -9,5 +9,6 @@ record GameBuildPileDto(int size);
 record GameStateDto(
     GamePlayerDto[] PlayerDtos,
     int PlayerTurnIndex,
-    GameBuildPileDto[] BuildPileDtos
+    GameBuildPileDto[] BuildPileDtos,
+    int? WinnerIndex
 );

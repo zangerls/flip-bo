@@ -7,6 +7,7 @@ public class Game
     private BuildPile[] BuildPiles { get; init; }
     private InactivePile InactivePile { get; init; }
     public int PlayerTurnIndex { get; private set; }
+    public int WinnerIndex { get; private set; }
 
     private void RestockDrawPile()
     {
@@ -168,6 +169,14 @@ public class Game
         }
     }
 
+    private void CheckAndSetWinCondition(int playerIndex)
+    {
+        if (Players[playerIndex].StockPile.PileIsEmpty)
+        {
+            WinnerIndex = playerIndex;
+        }
+    }
+
     public void PlayFromHand(int playerIndex, Card card, int buildPileIndex)
     {
         ValidateTurn(playerIndex);
@@ -181,6 +190,7 @@ public class Game
         ValidateTurn(playerIndex);
         PlayStockPileCard(Players[playerIndex].StockPile, BuildPiles[buildPileIndex]);
         CheckAndResetFullBuildPiles();
+        CheckAndSetWinCondition(playerIndex);
     }
 
     public void PlayFromDiscard(int playerIndex, int discardPileIndex, int buildPileIndex)
