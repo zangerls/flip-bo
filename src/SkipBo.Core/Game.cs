@@ -96,6 +96,11 @@ public class Game
             throw new InvalidOperationException("Card is not in hand");
         }
 
+        if (!buildPile.CanPlayCard(card))
+        {
+            throw new InvalidOperationException($"Cannot play hand card {card} on build pile showing {buildPile.GetTopCard()}");
+        }
+
         hand.PlayCard(card);
         buildPile.AddCard(card);
     }
@@ -107,6 +112,12 @@ public class Game
             throw new InvalidOperationException("Discard pile is empty");
         }
         Card topCard = discardPile.Draw();
+
+        if (!buildPile.CanPlayCard(topCard))
+        {
+            throw new InvalidOperationException($"Cannot play discard pile card {topCard} on build pile showing {buildPile.GetTopCard()}");
+        }
+
         buildPile.AddCard(topCard);
     }
 
@@ -117,6 +128,12 @@ public class Game
             throw new InvalidOperationException("Stock pile is empty");
         }
         Card topCard = stockPile.Draw();
+
+        if (!buildPile.CanPlayCard(topCard))
+        {
+            throw new InvalidOperationException($"Cannot play {topCard} from stock pile on build pile showing {buildPile.GetTopCard()}");
+        }
+
         buildPile.AddCard(topCard);
     }
 
@@ -150,6 +167,7 @@ public class Game
         Console.WriteLine("Enter a valid card");
         return tryReadCardInput();
     }
+
     private void PlayerMove(Player player, List<int> stockPileOpts, CardPlayOptions handOpts, CardPlayOptions discardPileOpts, ref bool wantsToPlay)
     {
         Console.WriteLine("What card do you want to play?");
