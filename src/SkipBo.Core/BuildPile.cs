@@ -23,6 +23,13 @@ public class BuildPile : Pile, IPeekable
         }
     }
 
+    public bool CanPlayCard(Card card)
+    {
+        if (PileIsFull) return false;
+        if (card.Value == Card.Wild) return true;
+        return card.Value - CardsInPile == 1;
+    }
+
     public new Card GetTopCard() => base.GetTopCard();
 
     public List<Card> ClearPile()
