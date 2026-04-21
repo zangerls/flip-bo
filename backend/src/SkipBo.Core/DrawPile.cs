@@ -2,8 +2,8 @@ namespace SkipBo.Core;
 
 public class DrawPile : Pile, IDrawable
 {
-    private const int COUNT_PER_CARD_VALUE = 12;
-    private const int SKIPBO_CARD_COUNT = 18;
+    public const int COUNT_PER_CARD_VALUE = 12;
+    public const int SKIPBO_CARD_COUNT = 18;
     private static readonly Random random = new Random();
     public new Card Draw() => base.Draw();
 

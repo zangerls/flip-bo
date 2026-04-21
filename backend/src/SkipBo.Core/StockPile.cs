@@ -12,6 +12,10 @@ public class StockPile : Pile, IDrawable, IPeekable
 
     public StockPile(DrawPile drawPile, int stockPileSize)
     {
+        if (stockPileSize < MIN_STOCK_PILE_COUNT || stockPileSize > MAX_STOCK_PILE_COUNT)
+        {
+            throw new ArgumentOutOfRangeException($"Stock pile size must be greater than {MIN_STOCK_PILE_COUNT - 1} and less than {MAX_STOCK_PILE_COUNT + 1}");
+        }
         for (int i = 0; i < stockPileSize; i++)
         {
             cards.Add(drawPile.Draw());
