@@ -3,7 +3,7 @@
 import { BuildPiles } from "@/components/build-piles"
 import { DiscardPiles } from "@/components/discard-piles"
 import { DrawPile } from "@/components/draw-pile"
-import { EmptyPile } from "@/components/empty-pile"
+import { Player } from "@/components/player"
 import { Hand } from "@/components/hand"
 import { StockPile } from "@/components/stock-pile"
 import { MoveProvider } from "@/contexts/move-context"
@@ -30,30 +30,44 @@ export default function Page() {
   return (
     <MoveProvider buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}>
       <div className="flex h-screen w-full flex-col items-center justify-evenly gap-8">
-        <div>Opponent</div>
+      <MoveProvider
+        buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
+        freezeContext={gameState.winnerIndex !== null}
+      >
+        <Player
+          discardPiles={gameState.playerDtos[1].discardPileDtos.map((dp) =>
+            dp.topCard ? [dp.topCard] : []
+          )}
+          hand={{ size: gameState.playerDtos[1].handSize }}
+          stockPile={{
+            size: gameState.playerDtos[1].stockPileSize,
+            topCard: gameState.playerDtos[1].stockPileTopCard!,
+          }}
+          rotateDeg={180}
+        />
+      </MoveProvider>
 
+      <MoveProvider
+        buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
+        freezeContext={gameState.winnerIndex !== null}
+      >
         <div className="flex gap-20">
           <DrawPile />
           <BuildPiles piles={gameState.buildPileDtos} />
         </div>
 
-        <div className="flex flex-col gap-10">
-          <div className="flex items-center gap-20">
-            <DiscardPiles
-              piles={playerState.playerDiscardPileDtos.map((x) => x.cards)}
-            />
-            {playerState.stockPileTopCard ? (
-              <StockPile
-                topCard={playerState.stockPileTopCard}
-                size={playerState.stockPileSize}
-              />
-            ) : (
-              <EmptyPile />
-            )}
-          </div>
-          <Hand cards={playerState.playerHandDto.cards} />
-        </div>
+        <Player
+          discardPiles={playerState.playerDiscardPileDtos.map((x) => x.cards)}
+          stockPile={{
+            size: playerState.stockPileSize,
+            topCard: playerState.stockPileTopCard!,
+          }}
+          hand={{
+            cards: playerState.playerHandDto.cards,
+            size: playerState.playerHandDto.cards.length,
+          }}
+        />
+      </MoveProvider>
       </div>
-    </MoveProvider>
   )
 }

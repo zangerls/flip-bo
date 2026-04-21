@@ -1,0 +1,33 @@
+import { cn } from "@/lib/utils"
+import { DiscardPiles } from "./discard-piles"
+import { EmptyPile } from "./empty-pile"
+import { Hand } from "./hand"
+import { StockPile } from "./stock-pile"
+
+type Props = {
+  discardPiles: number[][]
+  stockPile: {
+    topCard: number
+    size: number
+  }
+  hand: {
+    cards?: number[]
+    size: number
+  }
+  rotateDeg?: number
+}
+
+export function Player({ discardPiles, stockPile, hand, rotateDeg }: Props) {
+  return (
+    <div
+      className="flex flex-col gap-10"
+      style={{ rotate: rotateDeg ? `${rotateDeg}deg` : undefined }}
+    >
+      <div className="flex items-center gap-20">
+        <DiscardPiles piles={discardPiles} />
+        {stockPile.topCard ? <StockPile {...stockPile} /> : <EmptyPile />}
+      </div>
+      <Hand {...hand} />
+    </div>
+  )
+}

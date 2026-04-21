@@ -3,11 +3,18 @@ import { Card, type CardValue } from "./card"
 import { MoveContext } from "@/contexts/move-context"
 
 type Props = {
-  cards: CardValue[]
+  cards?: CardValue[]
+  size: number
 }
 
-export function Hand({ cards }: Props) {
+export function Hand({ cards, size }: Props) {
   const { handCard, handleHandCard } = useContext(MoveContext)
+
+  let anonymized = false
+  if (cards === undefined) {
+    cards = new Array(size).fill(undefined).map(() => 0)
+    anonymized = true
+  }
 
   return (
     <div className="flex w-full items-center justify-center gap-4">
@@ -15,8 +22,9 @@ export function Hand({ cards }: Props) {
         <Card
           key={i}
           value={card}
-          onClick={() => handleHandCard(i, card)}
-          selected={handCard?.index === i}
+          onClick={anonymized ? undefined : () => handleHandCard(i, card)}
+          selected={anonymized ? undefined : handCard?.index === i}
+          flipped={anonymized}
         />
       ))}
     </div>
