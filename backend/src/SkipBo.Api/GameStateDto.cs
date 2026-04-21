@@ -1,10 +1,8 @@
-using SkipBo.Core;
+record GameDiscardPileDto(int? TopCard);
 
-record GameDiscardPileDto(Card? TopCard);
+record GamePlayerDto(string Name, int StockPileSize, int? StockPileTopCard, int HandSize, GameDiscardPileDto[] DiscardPileDtos);
 
-record GamePlayerDto(string Name, int StockPileSize, Card? StockPileTopCard, int HandSize, GameDiscardPileDto[] DiscardPileDtos);
-
-record GameBuildPileDto(int size);
+record GameBuildPileDto(int size, int? TopCard);
 
 record GameStateDto(
     GamePlayerDto[] PlayerDtos,

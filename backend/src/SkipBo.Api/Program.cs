@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http.HttpResults;
 using Scalar.AspNetCore;
 using SkipBo.Core;
 
@@ -39,15 +38,15 @@ app.MapGet("/state", (Game game) =>
             p => new GamePlayerDto(
                 p.Name,
                 p.StockPile.CardsInPile,
-                p.StockPile.CardsInPile == 0 ? null : p.StockPile.GetTopCard(),
+                p.StockPile.CardsInPile == 0 ? null : p.StockPile.GetTopCard().Value,
                 p.Hand.CardsInHand,
                 p.DiscardPiles
-                    .Select(dp => new GameDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard()))
+                    .Select(dp => new GameDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard().Value))
                     .ToArray()
                 )
         ).ToArray(),
         state.CurrentPlayerIndex,
-        state.BuildPiles.Select(bp => new GameBuildPileDto(bp.CardsInPile)).ToArray(),
+        state.BuildPiles.Select(bp => new GameBuildPileDto(bp.CardsInPile, bp.CardsInPile == 0 ? null : bp.GetTopCard().Value)).ToArray(),
         game.WinnerIndex
     );
 })
@@ -63,9 +62,9 @@ app.MapGet("/players/{index:int}", (int index, Game game) =>
             new PlayerStateDto(
                 player.Name,
                 player.StockPile.CardsInPile,
-                player.StockPile.CardsInPile == 0 ? null : player.StockPile.GetTopCard(),
-                player.DiscardPiles.Select(dp => new PlayerDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard(), dp.Cards.ToList())).ToArray(),
-                new PlayerHandDto(player.Hand.Cards.ToList()),
+                player.StockPile.CardsInPile == 0 ? null : player.StockPile.GetTopCard().Value,
+                player.DiscardPiles.Select(dp => new PlayerDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard().Value, dp.Cards.Select(c => c.Value).ToList())).ToArray(),
+                new PlayerHandDto(player.Hand.Cards.Select(c => c.Value).ToList()),
                 game.PlayerTurnIndex == index
             )
         );

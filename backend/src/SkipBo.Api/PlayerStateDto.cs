@@ -1,13 +1,11 @@
-using SkipBo.Core;
+record PlayerDiscardPileDto(int? TopCard, List<int> Cards);
 
-record PlayerDiscardPileDto(Card? TopCard, List<Card> Cards);
-
-record PlayerHandDto(List<Card> Cards);
+record PlayerHandDto(List<int> Cards);
 
 record PlayerStateDto(
     string Name,
     int StockPileSize,
-    Card? StockPileTopCard,
+    int? StockPileTopCard,
     PlayerDiscardPileDto[] PlayerDiscardPileDtos,
     PlayerHandDto PlayerHandDto,
     bool YourTurn
