@@ -21,7 +21,7 @@ type MoveContext = {
   discardCard: (discardPileIndex: number) => Promise<void>
 }
 
-export const MoveContext = createContext<MoveContext>({
+const defaultContext: MoveContext = {
   discardPile: null,
   handCard: null,
   stockPile: { active: false, topCard: null },
@@ -33,11 +33,14 @@ export const MoveContext = createContext<MoveContext>({
   playStockCard: async () => undefined,
   playDiscardCard: async () => undefined,
   discardCard: async () => undefined,
-})
+}
+
+export const MoveContext = createContext<MoveContext>(defaultContext)
 
 type Props = {
   children: ReactNode
   buildPileSizes: number[]
+  freezeContext?: boolean
 }
 
 function getValidBuildPileIndices(
@@ -51,7 +54,11 @@ function getValidBuildPileIndices(
     .map(({ i }) => i)
 }
 
-export function MoveProvider({ children, buildPileSizes }: Props) {
+export function MoveProvider({
+  children,
+  buildPileSizes,
+  freezeContext,
+}: Props) {
   const [handCard, setHandCard] = useState<{
     index: number
     value: number
@@ -96,38 +103,46 @@ export function MoveProvider({ children, buildPileSizes }: Props) {
   async function playHandCard(buildPileIndex: number) {
     if (handCard == null) return
     await api.playHandCard(PLAYER_INDEX, buildPileIndex, handCard.value)
+    setHandCard(null)
   }
 
   async function playStockCard(buildPileIndex: number) {
     if (!stockPile.active) return
     await api.playStockCard(PLAYER_INDEX, buildPileIndex)
+    setStockPile({ active: false, topCard: null })
   }
 
   async function playDiscardCard(buildPileIndex: number) {
     if (discardPile == null) return
     await api.playDiscardCard(PLAYER_INDEX, buildPileIndex, discardPile.index)
+    setDiscardPile(null)
   }
 
   async function discardCard(discardPileIndex: number) {
     if (handCard == null) return
     await api.discardCard(PLAYER_INDEX, handCard.value, discardPileIndex)
+    setHandCard(null)
   }
 
   return (
     <MoveContext.Provider
-      value={{
-        discardPile,
-        handCard,
-        stockPile,
-        validBuildPileIndices,
-        handleDiscardPile,
-        handleHandCard,
-        handleStockPile,
-        playHandCard,
-        playStockCard,
-        playDiscardCard,
-        discardCard,
-      }}
+      value={
+        freezeContext
+          ? defaultContext
+          : {
+              discardPile,
+              handCard,
+              stockPile,
+              validBuildPileIndices,
+              handleDiscardPile,
+              handleHandCard,
+              handleStockPile,
+              playHandCard,
+              playStockCard,
+              playDiscardCard,
+              discardCard,
+            }
+      }
     >
       {children}
     </MoveContext.Provider>
