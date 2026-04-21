@@ -5,6 +5,7 @@ import { DiscardPiles } from "@/components/discard-piles"
 import { DrawPile } from "@/components/draw-pile"
 import { Hand } from "@/components/hand"
 import { StockPile } from "@/components/stock-pile"
+import { MoveProvider } from "@/contexts/move-context"
 import { getGameState, getPlayerState } from "@/lib/api"
 import { GameState, PlayerState } from "@/lib/types"
 import { useEffect, useState } from "react"
@@ -26,8 +27,7 @@ export default function Page() {
     )
 
   return (
-    <div className="flex h-screen w-full flex-col items-center justify-center gap-8">
-      <div className="flex gap-4">
+    <MoveProvider buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}>
         <DrawPile />
         {gameState.buildPileDtos.map((bp, i) => (
           <BuildPile key={i} cards={bp.topCard ? [bp.topCard] : []} />
@@ -53,5 +53,6 @@ export default function Page() {
         <div>hand</div>
       )}
     </div>
+    </MoveProvider>
   )
 }
