@@ -1,8 +1,9 @@
 "use client"
 
-import { BuildPile } from "@/components/build-pile"
+import { BuildPiles } from "@/components/build-piles"
 import { DiscardPiles } from "@/components/discard-piles"
 import { DrawPile } from "@/components/draw-pile"
+import { EmptyPile } from "@/components/empty-pile"
 import { Hand } from "@/components/hand"
 import { StockPile } from "@/components/stock-pile"
 import { MoveProvider } from "@/contexts/move-context"
@@ -28,31 +29,31 @@ export default function Page() {
 
   return (
     <MoveProvider buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}>
-        <DrawPile />
-        {gameState.buildPileDtos.map((bp, i) => (
-          <BuildPile key={i} cards={bp.topCard ? [bp.topCard] : []} />
-        ))}
+      <div className="flex h-screen w-full flex-col items-center justify-evenly gap-8">
+        <div>Opponent</div>
+
+        <div className="flex gap-20">
+          <DrawPile />
+          <BuildPiles piles={gameState.buildPileDtos} />
+        </div>
+
+        <div className="flex flex-col gap-10">
+          <div className="flex items-center gap-20">
+            <DiscardPiles
+              piles={playerState.playerDiscardPileDtos.map((x) => x.cards)}
+            />
+            {playerState.stockPileTopCard ? (
+              <StockPile
+                topCard={playerState.stockPileTopCard}
+                size={playerState.stockPileSize}
+              />
+            ) : (
+              <EmptyPile />
+            )}
+          </div>
+          <Hand cards={playerState.playerHandDto.cards} />
+        </div>
       </div>
-      {playerState?.stockPileTopCard ? (
-        <StockPile topCard={playerState.stockPileTopCard} />
-      ) : (
-        <div>stock</div>
-      )}
-
-      {playerState ? (
-        <DiscardPiles
-          piles={playerState.playerDiscardPileDtos.map((x) => x.cards)}
-        />
-      ) : (
-        <div>discard</div>
-      )}
-
-      {playerState ? (
-        <Hand cards={playerState.playerHandDto.cards} />
-      ) : (
-        <div>hand</div>
-      )}
-    </div>
     </MoveProvider>
   )
 }

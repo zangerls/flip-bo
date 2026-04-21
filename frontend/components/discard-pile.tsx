@@ -1,18 +1,29 @@
 "use client"
 
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { Card, type CardValue } from "./card"
 import { EmptyPile } from "./empty-pile"
+import { MoveContext } from "@/contexts/move-context"
 
 type Props = {
   cards: CardValue[]
   onHoverChange?: (hovered: boolean) => void
+  pileIndex: number
 }
 
-export function DiscardPile({ cards, onHoverChange }: Props) {
+export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
+  const { discardPile, handleDiscardPile, handCard, discardCard } =
+    useContext(MoveContext)
   const [hovered, setHovered] = useState(false)
 
-  if (cards.length === 0) return <EmptyPile />
+  const topCard = cards.at(-1)
+
+  async function handleDiscard(): Promise<void> {
+    if (handCard == null) return
+    await discardCard(pileIndex)
+  }
+
+  if (cards.length === 0) return <EmptyPile onClick={handleDiscard} />
 
   return (
     <div
@@ -34,7 +45,19 @@ export function DiscardPile({ cards, onHoverChange }: Props) {
             className="absolute inset-0 transition-transform duration-200"
             style={{ zIndex: i, transform: `translateX(${offset}px)` }}
           >
-            <Card value={value} />
+            <Card
+              value={value}
+              onClick={() => {
+                if (handCard != null) {
+                  handleDiscard()
+                } else {
+                  topCard ? handleDiscardPile(pileIndex, topCard) : undefined
+                }
+              }}
+              selected={
+                i === cards.length - 1 && pileIndex === discardPile?.index
+              }
+            />
           </div>
         )
       })}

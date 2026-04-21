@@ -27,6 +27,7 @@ export function DiscardPiles({ piles }: Props) {
             <DiscardPile
               cards={cards}
               onHoverChange={(h) => setHoveredIndex(h ? i : null)}
+              pileIndex={i}
             />
           </div>
         )

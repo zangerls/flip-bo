@@ -1,5 +1,13 @@
 import { Card } from "./card"
+import { Tooltip } from "./retroui/Tooltip"
 
 export function DrawPile() {
-  return <Card value={-1} flipped />
+  return (
+    <Tooltip>
+      <Tooltip.Trigger>
+        <Card value={0} flipped />
+      </Tooltip.Trigger>
+      <Tooltip.Content>Draw Pile</Tooltip.Content>
+    </Tooltip>
+  )
 }
