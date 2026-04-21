@@ -8,6 +8,7 @@ export type CardValue = number
 type Props = {
   value: CardValue
   flipped?: boolean
+  selected?: boolean
   onClick?: MouseEventHandler<HTMLDivElement> | undefined
 }
 
@@ -18,12 +19,13 @@ function getColor(value: Props["value"]): string {
   return "bg-rose-400"
 }
 
-export function Card({ value, flipped, onClick }: Props) {
+export function Card({ value, flipped, selected, onClick }: Props) {
   return (
     <div
       onClick={onClick}
       className={cn(
         flipped ? "bg-foreground" : `${getColor(value)}`,
+        selected ? "-translate-y-3" : "",
         "flex aspect-2.5/3.5 w-20 flex-col items-center justify-between rounded-md border p-1 text-white shadow-md transition-all hover:shadow-none"
       )}
     >
