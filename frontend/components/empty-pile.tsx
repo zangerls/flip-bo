@@ -1,7 +1,16 @@
 "use client"
 
-export function EmptyPile() {
+import { MouseEventHandler } from "react"
+
+type Props = {
+  onClick?: MouseEventHandler<HTMLDivElement> | undefined
+}
+
+export function EmptyPile({ onClick }: Props) {
   return (
-    <div className="flex aspect-2.5/3.5 w-20 flex-col items-center justify-between rounded-md border border-dashed"></div>
+    <div
+      onClick={onClick}
+      className="flex aspect-2.5/3.5 w-20 flex-col items-center justify-between rounded-md border border-dashed"
+    ></div>
   )
 }
