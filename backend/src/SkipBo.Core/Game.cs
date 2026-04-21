@@ -7,7 +7,7 @@ public class Game
     private BuildPile[] BuildPiles { get; init; }
     private InactivePile InactivePile { get; init; }
     public int PlayerTurnIndex { get; private set; }
-    public int WinnerIndex { get; private set; }
+    public int? WinnerIndex { get; private set; }
 
     private void RestockDrawPile()
     {

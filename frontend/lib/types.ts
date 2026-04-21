@@ -3,7 +3,7 @@ import z from "zod"
 const cardSchema = z.union([z.literal(-1), z.int().min(1).max(12)])
 
 export const gameStateSchema = z.object({
-  winnerIndex: z.int().nonnegative(),
+  winnerIndex: z.int().nonnegative().nullable(),
   playerTurnIndex: z.int().nonnegative(),
   playerDtos: z.array(
     z.object({
