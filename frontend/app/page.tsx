@@ -1,11 +1,10 @@
 "use client"
 
 import { BuildPiles } from "@/components/build-piles"
-import { DiscardPiles } from "@/components/discard-piles"
 import { DrawPile } from "@/components/draw-pile"
 import { Player } from "@/components/player"
-import { Hand } from "@/components/hand"
-import { StockPile } from "@/components/stock-pile"
+import { TurnAlert } from "@/components/turn-alert"
+import { WinnerDialog } from "@/components/winner-dialog"
 import { MoveProvider } from "@/contexts/move-context"
 import { getGameState, getPlayerState } from "@/lib/api"
 import { GameState, PlayerState } from "@/lib/types"
@@ -15,9 +14,18 @@ export default function Page() {
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [playerState, setPlayerState] = useState<PlayerState | null>(null)
 
+  const [winnerDismissed, setWinnerDismissed] = useState(false)
+
   useEffect(() => {
     getGameState().then(setGameState).catch(console.error)
     getPlayerState(0).then(setPlayerState).catch(console.error)
+
+    const interval = setInterval(() => {
+      getGameState().then(setGameState).catch(console.error)
+      getPlayerState(0).then(setPlayerState).catch(console.error)
+    }, 2000)
+
+    return () => clearInterval(interval)
   }, [])
 
   if (!gameState || !playerState)
@@ -28,8 +36,19 @@ export default function Page() {
     )
 
   return (
-    <MoveProvider buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}>
-      <div className="flex h-screen w-full flex-col items-center justify-evenly gap-8">
+    <div className="flex h-screen w-full flex-col items-center justify-evenly gap-8">
+      <TurnAlert
+        playerName={
+          gameState.playerDtos.at(gameState.playerTurnIndex)?.name || "Unknown"
+        }
+      />
+
+      <WinnerDialog
+        winnerName={gameState.playerDtos.at(gameState.winnerIndex ?? -1)?.name}
+        opened={gameState.winnerIndex !== null && !winnerDismissed}
+        onClose={() => setWinnerDismissed(true)}
+      />
+
       <MoveProvider
         buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
         freezeContext={gameState.winnerIndex !== null}
@@ -68,6 +87,6 @@ export default function Page() {
           }}
         />
       </MoveProvider>
-      </div>
+    </div>
   )
 }
