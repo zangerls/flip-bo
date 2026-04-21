@@ -2,6 +2,8 @@ namespace SkipBo.Core;
 
 public class DrawPile : Pile, IDrawable
 {
+    private const int COUNT_PER_CARD_VALUE = 12;
+    private const int SKIPBO_CARD_COUNT = 18;
     private static readonly Random random = new Random();
     public new Card Draw() => base.Draw();
 
@@ -13,19 +15,19 @@ public class DrawPile : Pile, IDrawable
 
     private void Initialize()
     {
-        for (int cardValue = 1; cardValue <= 12; cardValue++)
+        for (int cardValue = Card.Min; cardValue <= Card.Max; cardValue++)
         {
             // 12 cards per number
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < COUNT_PER_CARD_VALUE; i++)
             {
                 cards.Add(new Card(cardValue));
             }
         }
 
         // 18 "Jokers"
-        for (int i = 0; i < 18; i++)
+        for (int i = 0; i < SKIPBO_CARD_COUNT; i++)
         {
-            cards.Add(new Card(-1));
+            cards.Add(new Card(Card.Wild));
         }
     }
 
