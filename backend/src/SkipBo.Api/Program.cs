@@ -38,6 +38,15 @@ app.MapGet("/games/{gameId:guid}/state", (Guid gameId, ConcurrentDictionary<Guid
     }
     var state = game.GetGameState();
 
+    if (game.WinnerIndex != null)
+    {
+        bool gameRemoved = games.Remove(gameId, out _);
+        if (!gameRemoved)
+        {
+            Console.WriteLine("Could not find game");
+        }
+    }
+
     return Results.Ok(new GameStateDto(
         state.Players.Select(
             p => new GamePlayerDto(
