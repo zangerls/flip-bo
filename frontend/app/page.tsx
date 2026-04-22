@@ -1,3 +1,4 @@
+import { Button } from "@/components/retroui/Button"
 import { redirect } from "next/navigation"
 
 export default function Page() {
@@ -19,7 +20,7 @@ export default function Page() {
 
   return (
     <form action={getGame}>
-      <button type="submit">Start a new game</button>
+      <Button type="submit">Start a new game</Button>
     </form>
   )
 }
