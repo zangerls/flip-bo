@@ -27,7 +27,7 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
 
   return (
     <div
-      className="relative aspect-2.5/3.5 w-20"
+      className="relative aspect-2.5/3.5 w-24"
       onMouseEnter={() => {
         setHovered(true)
         onHoverChange?.(true)

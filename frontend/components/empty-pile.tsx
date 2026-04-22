@@ -10,7 +10,7 @@ export function EmptyPile({ onClick }: Props) {
   return (
     <div
       onClick={onClick}
-      className="flex aspect-2.5/3.5 w-20 flex-col items-center justify-between rounded-md border border-dashed"
+      className="flex aspect-2.5/3.5 w-24 flex-col items-center justify-between rounded-md border border-dashed"
     ></div>
   )
 }

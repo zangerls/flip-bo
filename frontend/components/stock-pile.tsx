@@ -13,7 +13,7 @@ export function StockPile({ topCard, size }: Props) {
   return (
     <Tooltip>
       <Tooltip.Trigger>
-        <div className="relative aspect-2.5/3.5 w-20">
+        <div className="relative aspect-2.5/3.5 w-24">
           {size > 1 && (
             <div className="absolute inset-0" style={{ zIndex: 0 }}>
               <Card value={0} flipped />
