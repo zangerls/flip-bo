@@ -16,48 +16,61 @@ async function post(path: string, body: unknown): Promise<void> {
   if (!res.ok) console.error(res.status)
 }
 
-export async function getGameState(): Promise<GameState> {
-  const res = await fetch(`${BASE_URL}/state`)
+export async function getGameState(gameId: string): Promise<GameState> {
+  const res = await fetch(`${BASE_URL}/games/${gameId}/state`)
   return gameStateSchema.parse(await res.json())
 }
 
 export async function getPlayerState(
+  gameId: string,
   playerIndex: number
 ): Promise<PlayerState> {
-  const res = await fetch(`${BASE_URL}/players/${playerIndex}`)
+  const res = await fetch(`${BASE_URL}/games/${gameId}/players/${playerIndex}`)
   return playerStateSchema.parse(await res.json())
 }
 
 export async function playHandCard(
+  gameId: string,
   playerIndex: number,
   buildPileIndex: number,
   cardValue: number
 ): Promise<void> {
-  await post(`/players/${playerIndex}/play/hand`, { buildPileIndex, cardValue })
+  await post(`/games/${gameId}/players/${playerIndex}/play/hand`, {
+    buildPileIndex,
+    cardValue,
+  })
 }
 
 export async function playStockCard(
+  gameId: string,
   playerIndex: number,
   buildPileIndex: number
 ): Promise<void> {
-  await post(`/players/${playerIndex}/play/stock`, { buildPileIndex })
+  await post(`/games/${gameId}/players/${playerIndex}/play/stock`, {
+    buildPileIndex,
+  })
 }
 
 export async function playDiscardCard(
+  gameId: string,
   playerIndex: number,
   buildPileIndex: number,
   discardPileIndex: number
 ): Promise<void> {
-  await post(`/players/${playerIndex}/play/discard`, {
+  await post(`/games/${gameId}/players/${playerIndex}/play/discard`, {
     buildPileIndex,
     discardPileIndex,
   })
 }
 
 export async function discardCard(
+  gameId: string,
   playerIndex: number,
   cardValue: number,
   discardPileIndex: number
 ): Promise<void> {
-  await post(`/players/${playerIndex}/discard`, { cardValue, discardPileIndex })
+  await post(`/games/${gameId}/players/${playerIndex}/discard`, {
+    cardValue,
+    discardPileIndex,
+  })
 }
