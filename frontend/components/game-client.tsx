@@ -10,8 +10,14 @@ import { getGameState, getPlayerState } from "@/lib/api"
 import { GameState, PlayerState } from "@/lib/types"
 import { useEffect, useState } from "react"
 
-export function GameClient({ gameId }: { gameId: string }) {
-  const [gameState, setGameState] = useState<GameState | null>(null)
+export function GameClient({
+  gameId,
+  initialGameState,
+}: {
+  gameId: string
+  initialGameState: GameState
+}) {
+  const [gameState, setGameState] = useState<GameState | null>(initialGameState)
   const [playerState, setPlayerState] = useState<PlayerState | null>(null)
 
   const [winnerDismissed, setWinnerDismissed] = useState(false)
@@ -49,23 +55,25 @@ export function GameClient({ gameId }: { gameId: string }) {
         onClose={() => setWinnerDismissed(true)}
       />
 
-      <MoveProvider
-        gameId={gameId}
-        buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
-        freezeContext={gameState.winnerIndex !== null}
-      >
-        <Player
-          discardPiles={gameState.playerDtos[1].discardPileDtos.map((dp) =>
-            dp.topCard ? [dp.topCard] : []
-          )}
-          hand={{ size: gameState.playerDtos[1].handSize }}
-          stockPile={{
-            size: gameState.playerDtos[1].stockPileSize,
-            topCard: gameState.playerDtos[1].stockPileTopCard!,
-          }}
-          rotateDeg={180}
-        />
-      </MoveProvider>
+      {gameState.playerDtos.length > 1 && (
+        <MoveProvider
+          gameId={gameId}
+          buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
+          freezeContext={gameState.winnerIndex !== null}
+        >
+          <Player
+            discardPiles={gameState.playerDtos[1].discardPileDtos.map((dp) =>
+              dp.topCard ? [dp.topCard] : []
+            )}
+            hand={{ size: gameState.playerDtos[1].handSize }}
+            stockPile={{
+              size: gameState.playerDtos[1].stockPileSize,
+              topCard: gameState.playerDtos[1].stockPileTopCard!,
+            }}
+            rotateDeg={180}
+          />
+        </MoveProvider>
+      )}
 
       <MoveProvider
         gameId={gameId}

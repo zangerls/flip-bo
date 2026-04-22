@@ -164,6 +164,7 @@ public class Game
 
     public Game(string[] names, int stockPileSize)
     {
+        if (names.Length == 0) throw new ArgumentOutOfRangeException("Number of players must be between 1 and 4");
         DrawPile = new DrawPile();
         BuildPiles = [new BuildPile(), new BuildPile(), new BuildPile(), new BuildPile()];
         Players = names.Select(n => new Player(n, new StockPile(DrawPile, stockPileSize))).ToArray();

@@ -1,0 +1,1 @@
+﻿record GameDto(int StockPileSize, string[] Names);

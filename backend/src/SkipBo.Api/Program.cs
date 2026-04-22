@@ -164,10 +164,10 @@ app.MapPost("/games/{gameId:guid}/players/{index:int}/discard", (Guid gameId, in
 })
 .WithName("Discard");
 
-app.MapPost("/games", (ConcurrentDictionary<Guid, Game> games) =>
+app.MapPost("/games", (GameDto body, ConcurrentDictionary<Guid, Game> games) =>
 {
     Guid id = Guid.NewGuid();
-    games[id] = new Game(["Player 1", "Player 2"], 10);
+    games[id] = new Game(body.Names, body.StockPileSize);
     return Results.Ok(new { id });
 })
 .WithName("CreateGame");
