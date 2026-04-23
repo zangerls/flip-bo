@@ -6,33 +6,19 @@ import { Player } from "@/components/player"
 import { TurnAlert } from "@/components/turn-alert"
 import { WinnerDialog } from "@/components/winner-dialog"
 import { MoveProvider } from "@/contexts/move-context"
-import { getGameState, getPlayerState } from "@/lib/api"
-import { GameState, PlayerState } from "@/lib/types"
-import { useEffect, useState } from "react"
+import { useGameHub } from "@/hooks/useGameHub"
+import { GameState } from "@/lib/types"
+import { useState } from "react"
 
 export function GameClient({
   gameId,
-  initialGameState,
 }: {
   gameId: string
   initialGameState: GameState
 }) {
-  const [gameState, setGameState] = useState<GameState | null>(initialGameState)
-  const [playerState, setPlayerState] = useState<PlayerState | null>(null)
+  const { gameState, playerState } = useGameHub(gameId, 0)
 
   const [winnerDismissed, setWinnerDismissed] = useState(false)
-
-  useEffect(() => {
-    getGameState(gameId).then(setGameState).catch(console.error)
-    getPlayerState(gameId, 0).then(setPlayerState).catch(console.error)
-
-    const interval = setInterval(() => {
-      getGameState(gameId).then(setGameState).catch(console.error)
-      getPlayerState(gameId, 0).then(setPlayerState).catch(console.error)
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [])
 
   if (!gameState || !playerState)
     return (
