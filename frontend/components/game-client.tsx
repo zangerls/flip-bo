@@ -64,7 +64,9 @@ export function GameClient({
       <MoveProvider
         gameId={gameId}
         buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
-        freezeContext={gameState.winnerIndex !== null}
+        freezeContext={
+          gameState.winnerIndex !== null || gameState.playerTurnIndex !== 0
+        }
       >
         <div className="flex gap-20">
           <DrawPile />
