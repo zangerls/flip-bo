@@ -9,6 +9,7 @@ import { MoveProvider } from "@/contexts/move-context"
 import { useGameHub } from "@/hooks/useGameHub"
 import { GameState } from "@/lib/types"
 import { useState } from "react"
+import { Loader } from "./retroui/Loader"
 
 export function GameClient({
   gameId,
@@ -23,7 +24,7 @@ export function GameClient({
   if (!gameState || !playerState)
     return (
       <div className="flex h-screen w-full items-center justify-center text-5xl">
-        Loading
+        <Loader size="lg" />
       </div>
     )
 
