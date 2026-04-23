@@ -11,6 +11,8 @@ type Props = {
   pileIndex: number
 }
 
+const VISIBLE_CARDS = 5
+
 export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
   const { discardPile, handleDiscardPile, handCard, discardCard } =
     useContext(MoveContext)
@@ -28,6 +30,10 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
       <EmptyPile onClick={handleDiscard} canCardBePlayedOnTop={!!handCard} />
     )
 
+  const cardsToReveal =
+    cards.length > VISIBLE_CARDS
+      ? cards.slice(cards.length - VISIBLE_CARDS)
+      : cards
   return (
     <div
       className="relative aspect-2.5/3.5 w-24"
@@ -40,8 +46,8 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
         onHoverChange?.(false)
       }}
     >
-      {cards.map((value, i) => {
-        const offset = hovered ? (i - (cards.length - 1)) * 18 : 0
+      {cardsToReveal.map((value, i) => {
+        const offset = hovered ? (i - (cardsToReveal.length - 1)) * 18 : 0
         return (
           <div
             key={i}
@@ -58,7 +64,8 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
                 }
               }}
               selected={
-                i === cards.length - 1 && pileIndex === discardPile?.index
+                i === cardsToReveal.length - 1 &&
+                pileIndex === discardPile?.index
               }
               canCardBePlayedOnTop={!!handCard}
             />
