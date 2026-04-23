@@ -23,7 +23,10 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
     await discardCard(pileIndex)
   }
 
-  if (cards.length === 0) return <EmptyPile onClick={handleDiscard} />
+  if (cards.length === 0)
+    return (
+      <EmptyPile onClick={handleDiscard} canCardBePlayedOnTop={!!handCard} />
+    )
 
   return (
     <div
@@ -57,6 +60,7 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
               selected={
                 i === cards.length - 1 && pileIndex === discardPile?.index
               }
+              canCardBePlayedOnTop={!!handCard}
             />
           </div>
         )

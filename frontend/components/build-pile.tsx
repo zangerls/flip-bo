@@ -21,6 +21,7 @@ export function BuildPile({ topCard, pileSize, index }: Props) {
     stockPile,
     discardPile,
     playDiscardCard,
+    validBuildPileIndices,
   } = useContext(MoveContext)
 
   async function handlePlay(buildPileIndex: number) {
@@ -49,7 +50,10 @@ export function BuildPile({ topCard, pileSize, index }: Props) {
               exit={{ opacity: 0, scale: 0.8 }}
               transition={{ duration: 0.2 }}
             >
-              <EmptyPile onClick={() => handlePlay(index)} />
+              <EmptyPile
+                onClick={() => handlePlay(index)}
+                canCardBePlayedOnTop={validBuildPileIndices.has(index)}
+              />
             </motion.div>
           ) : (
             <motion.div
@@ -59,7 +63,11 @@ export function BuildPile({ topCard, pileSize, index }: Props) {
               exit={{ opacity: 0, scale: 1.2 }}
               transition={{ duration: 0.2 }}
             >
-              <Card value={topCard} onClick={() => handlePlay(index)} />
+              <Card
+                value={topCard}
+                onClick={() => handlePlay(index)}
+                canCardBePlayedOnTop={validBuildPileIndices.has(index)}
+              />
             </motion.div>
           )}
         </AnimatePresence>

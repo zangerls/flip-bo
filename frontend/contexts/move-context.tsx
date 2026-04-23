@@ -11,7 +11,7 @@ type MoveContext = {
   stockPile:
     | { active: true; topCard: number }
     | { active: false; topCard: null }
-  validBuildPileIndices: number[]
+  validBuildPileIndices: Set<number>
   handleHandCard: (index: number, value: number) => void
   handleStockPile: (topCard: number) => void
   handleDiscardPile: (index: number, topCard: number) => void
@@ -25,7 +25,7 @@ const defaultContext: MoveContext = {
   discardPile: null,
   handCard: null,
   stockPile: { active: false, topCard: null },
-  validBuildPileIndices: [],
+  validBuildPileIndices: new Set<number>(),
   handleDiscardPile: () => undefined,
   handleHandCard: () => undefined,
   handleStockPile: () => undefined,
@@ -47,12 +47,16 @@ type Props = {
 function getValidBuildPileIndices(
   cardValue: number,
   buildPileSizes: number[]
-): number[] {
-  if (cardValue === -1) return buildPileSizes.map((_, i) => i)
-  return buildPileSizes
-    .map((size, i) => ({ size, i }))
-    .filter(({ size }) => size !== 12 && cardValue - size === 1)
-    .map(({ i }) => i)
+): Set<number> {
+  return new Set(
+    buildPileSizes
+      .map((size, i) => ({ size, i }))
+      .filter(
+        ({ size }) =>
+          size !== 12 && (cardValue === -1 || cardValue - size === 1)
+      )
+      .map(({ i }) => i)
+  )
 }
 
 export function MoveProvider({
@@ -78,7 +82,7 @@ export function MoveProvider({
   const validBuildPileIndices =
     selectedValue != null
       ? getValidBuildPileIndices(selectedValue, buildPileSizes)
-      : []
+      : new Set<number>()
 
   function handleHandCard(index: number, value: number): void {
     setHandCard((curr) => (curr?.index === index ? null : { index, value }))

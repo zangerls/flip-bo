@@ -10,6 +10,7 @@ type Props = {
   flipped?: boolean
   selected?: boolean
   onClick?: MouseEventHandler<HTMLDivElement> | undefined
+  canCardBePlayedOnTop?: boolean
 }
 
 function getColor(value: Props["value"]): string {
@@ -146,13 +147,20 @@ function CardBackDesign() {
   )
 }
 
-export function Card({ value, flipped, selected, onClick }: Props) {
+export function Card({
+  value,
+  flipped,
+  selected,
+  onClick,
+  canCardBePlayedOnTop,
+}: Props) {
   return (
     <div
       onClick={onClick}
       className={cn(
         selected ? "-translate-y-3" : "",
         flipped ? "border-white bg-black" : getColor(value),
+        canCardBePlayedOnTop ? "shadow-primary" : "",
         "relative aspect-2.5/3.5 w-24 overflow-hidden rounded-md border shadow-md transition-all hover:shadow-none"
       )}
     >
