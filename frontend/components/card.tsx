@@ -38,7 +38,7 @@ function CardValues({ value }: { value: string | number }) {
     <>
       <CornerValues value={value} />
 
-      <div className="absolute right-[50%] bottom-[50%] z-10 translate-[50%] text-5xl font-bold text-black">
+      <div className="absolute right-[50%] bottom-[50%] z-10 translate-[50%] font-bold text-black sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl">
         {value}
       </div>
     </>
@@ -96,7 +96,7 @@ function HighCardDesign({ value }: { value: CardValue }) {
         ))}
       </div>
 
-      <div className="absolute right-[50%] bottom-[50%] aspect-square w-[80%] translate-[50%] rotate-45 rounded-md border bg-background" />
+      <div className="absolute right-[50%] bottom-[50%] aspect-square w-[60%] translate-[50%] rotate-45 rounded-md border bg-background sm:w-[70%] md:w-[80%]" />
     </>
   )
 }
@@ -105,7 +105,7 @@ function WildCardDesign() {
   return (
     <>
       <CornerValues value="W" />
-      <div className="absolute right-[50%] bottom-[50%] flex w-[70%] translate-[50%] items-center justify-center border bg-background py-1 text-center leading-none font-bold text-black uppercase shadow-md">
+      <div className="absolute right-[50%] bottom-[50%] flex w-[70%] translate-[50%] items-center justify-center border bg-background py-1 text-center text-xs leading-none font-bold text-black uppercase shadow-md lg:text-base xl:text-xl">
         Wild Card
       </div>
 
@@ -130,7 +130,7 @@ function CardBackDesign() {
   ]
   return (
     <>
-      <div className="absolute right-[50%] bottom-[50%] z-10 translate-[50%] rotate-270 bg-background px-2 font-bold text-black uppercase">
+      <div className="absolute right-[50%] bottom-[50%] z-10 translate-[50%] rotate-270 bg-background px-2 text-sm font-bold text-black uppercase md:text-base xl:text-lg">
         skipbo
       </div>
       {/* {colors.map((color, i) => (
