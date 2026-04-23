@@ -1,6 +1,7 @@
 "use client"
 
 import { useContext } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { Card, type CardValue } from "./card"
 import { EmptyPile } from "./empty-pile"
 import { Tooltip } from "./retroui/Tooltip"
@@ -39,11 +40,29 @@ export function BuildPile({ topCard, pileSize, index }: Props) {
   return (
     <Tooltip>
       <Tooltip.Trigger>
-        {topCard === null ? (
-          <EmptyPile onClick={() => handlePlay(index)} />
-        ) : (
-          <Card value={topCard} onClick={() => handlePlay(index)} />
-        )}
+        <AnimatePresence mode="wait">
+          {topCard === null ? (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <EmptyPile onClick={() => handlePlay(index)} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="card"
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 1.2 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Card value={topCard} onClick={() => handlePlay(index)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </Tooltip.Trigger>
       <Tooltip.Content>{pileSize}</Tooltip.Content>
     </Tooltip>
