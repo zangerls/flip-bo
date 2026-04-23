@@ -176,11 +176,11 @@ public class Game
         }
     }
 
-    public record GameState(Player[] Players, BuildPile[] BuildPiles, int CurrentPlayerIndex);
+    public record GameState(Player[] Players, BuildPile[] BuildPiles, int CurrentPlayerIndex, int? WinnerIndex);
 
     public GameState GetGameState()
     {
-        return new GameState(Players, BuildPiles, PlayerTurnIndex);
+        return new GameState(Players, BuildPiles, PlayerTurnIndex, WinnerIndex);
     }
 
     public Player GetPlayerByIndex(int index)
