@@ -4,6 +4,7 @@ import { useContext, useState } from "react"
 import { Card, type CardValue } from "./card"
 import { EmptyPile } from "./empty-pile"
 import { MoveContext } from "@/contexts/move-context"
+import { cardWidth } from "@/lib/utils"
 
 type Props = {
   cards: CardValue[]
@@ -36,7 +37,7 @@ export function DiscardPile({ cards, onHoverChange, pileIndex }: Props) {
       : cards
   return (
     <div
-      className="relative aspect-2.5/3.5 w-24"
+      className={`relative aspect-2.5/3.5 ${cardWidth}`}
       onMouseEnter={() => {
         setHovered(true)
         onHoverChange?.(true)

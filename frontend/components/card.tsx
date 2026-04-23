@@ -1,6 +1,6 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import { cn, cardWidth } from "@/lib/utils"
 import { MouseEventHandler } from "react"
 
 export type CardValue = number
@@ -161,7 +161,7 @@ export function Card({
         selected ? "-translate-y-3" : "",
         flipped ? "border-white bg-black" : getColor(value),
         canCardBePlayedOnTop ? "shadow-primary" : "",
-        "relative aspect-2.5/3.5 w-24 overflow-hidden rounded-md border shadow-md transition-all hover:shadow-none"
+        `relative aspect-2.5/3.5 ${cardWidth} overflow-hidden rounded-md border shadow-md transition-all hover:shadow-none`
       )}
     >
       {flipped ? (
