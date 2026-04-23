@@ -69,7 +69,7 @@ export function GameClient({
           gameState.winnerIndex !== null || gameState.playerTurnIndex !== 0
         }
       >
-        <div className="flex gap-20">
+        <div className="flex gap-12 md:gap-20 lg:gap-24">
           <DrawPile />
           <BuildPiles piles={gameState.buildPileDtos} />
         </div>

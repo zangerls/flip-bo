@@ -20,10 +20,10 @@ type Props = {
 export function Player({ discardPiles, stockPile, hand, rotateDeg }: Props) {
   return (
     <div
-      className="flex flex-col gap-10"
+      className="flex flex-col gap-10 lg:gap-20"
       style={{ rotate: rotateDeg ? `${rotateDeg}deg` : undefined }}
     >
-      <div className="flex items-center gap-20">
+      <div className="flex items-center gap-12 md:gap-20 lg:gap-24">
         <DiscardPiles piles={discardPiles} />
         {stockPile.topCard ? <StockPile {...stockPile} /> : <EmptyPile />}
       </div>
