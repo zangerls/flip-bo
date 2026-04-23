@@ -7,17 +7,19 @@ import { TurnAlert } from "@/components/turn-alert"
 import { WinnerDialog } from "@/components/winner-dialog"
 import { MoveProvider } from "@/contexts/move-context"
 import { useGameHub } from "@/hooks/useGameHub"
-import { GameState } from "@/lib/types"
 import { useState } from "react"
 import { Loader } from "./retroui/Loader"
 
 export function GameClient({
   gameId,
+  playerIndex,
 }: {
   gameId: string
-  initialGameState: GameState
+  playerIndex: number
 }) {
-  const { gameState, playerState } = useGameHub(gameId, 0)
+  const { gameState, playerState } = useGameHub(gameId, playerIndex)
+
+  const opponentIndex = playerIndex === 0 ? 1 : 0
 
   const [winnerDismissed, setWinnerDismissed] = useState(false)
 
@@ -43,31 +45,27 @@ export function GameClient({
       />
 
       {gameState.playerDtos.length > 1 && (
-        <MoveProvider
-          gameId={gameId}
-          buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
-          freezeContext={gameState.winnerIndex !== null}
-        >
-          <Player
-            discardPiles={gameState.playerDtos[1].discardPileDtos.map((dp) =>
-              dp.topCard ? [dp.topCard] : []
-            )}
-            hand={{ size: gameState.playerDtos[1].handSize }}
-            stockPile={{
-              size: gameState.playerDtos[1].stockPileSize,
-              topCard: gameState.playerDtos[1].stockPileTopCard!,
-            }}
-            rotateDeg={180}
-          />
-        </MoveProvider>
+        <Player
+          discardPiles={gameState.playerDtos[opponentIndex].discardPileDtos.map(
+            (dp) => (dp.topCard ? [dp.topCard] : [])
+          )}
+          hand={{ size: gameState.playerDtos[opponentIndex].handSize }}
+          stockPile={{
+            size: gameState.playerDtos[opponentIndex].stockPileSize,
+            topCard: gameState.playerDtos[opponentIndex].stockPileTopCard!,
+          }}
+          rotateDeg={180}
+        />
       )}
 
       <MoveProvider
         gameId={gameId}
         buildPileSizes={gameState.buildPileDtos.map((bp) => bp.size)}
         freezeContext={
-          gameState.winnerIndex !== null || gameState.playerTurnIndex !== 0
+          gameState.winnerIndex !== null ||
+          gameState.playerTurnIndex !== playerIndex
         }
+        playerIndex={playerIndex}
       >
         <div className="flex gap-12 md:gap-20 lg:gap-24">
           <DrawPile />

@@ -27,7 +27,7 @@ export default function Page() {
 
     const data = await res.json()
     const id = data.id
-    redirect(`/games/${id}`)
+    redirect(`/games/${id}?player=0`)
   }
 
   return (

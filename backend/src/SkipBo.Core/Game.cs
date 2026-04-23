@@ -8,6 +8,7 @@ public class Game
     private InactivePile InactivePile { get; init; }
     public int PlayerTurnIndex { get; private set; }
     public int? WinnerIndex { get; private set; }
+    public int PlayerCount => Players.Length;
 
     private void RestockDrawPile()
     {

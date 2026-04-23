@@ -15,15 +15,28 @@ async function getGameState(id: string): Promise<GameState | null> {
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ gameId: string }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const { gameId } = await params
   const parsedId = z.uuid().safeParse(gameId)
   if (!parsedId.success) notFound()
 
+  const playerIndex = (await searchParams)?.player
+  const playerIndexParsed = z.coerce
+    .number()
+    .int()
+    .min(0)
+    .max(1)
+    .safeParse(playerIndex)
+  if (!playerIndexParsed.success) notFound()
+
   const gameState = await getGameState(parsedId.data)
   if (!gameState) notFound()
 
-  return <GameClient gameId={parsedId.data} initialGameState={gameState} />
+  return (
+    <GameClient gameId={parsedId.data} playerIndex={playerIndexParsed.data} />
+  )
 }

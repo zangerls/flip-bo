@@ -91,8 +91,7 @@ app.MapPost("/games/{gameId:guid}/players/{index:int}/play/stock",
 
         game.PlayFromStock(index, body.BuildPileIndex);
 
-        await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
-        await hub.Clients.Group($"{gameId}:player:{index}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, index));
+        await BroadcastGameUpdate(gameId, game, hub);
 
         return Results.Ok();
     }
@@ -121,8 +120,7 @@ app.MapPost("/games/{gameId:guid}/players/{index:int}/play/hand",
     {
         game.PlayFromHand(index, new Card(body.CardValue), body.BuildPileIndex);
 
-        await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
-        await hub.Clients.Group($"{gameId}:player:{index}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, index));
+        await BroadcastGameUpdate(gameId, game, hub);
 
         return Results.Ok();
     }
@@ -149,8 +147,7 @@ app.MapPost("/games/{gameId:guid}/players/{index:int}/play/discard",
 
         game.PlayFromDiscard(index, body.DiscardPileIndex, body.BuildPileIndex);
 
-        await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
-        await hub.Clients.Group($"{gameId}:player:{index}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, index));
+        await BroadcastGameUpdate(gameId, game, hub);
 
         return Results.Ok();
     }
@@ -178,8 +175,7 @@ app.MapPost("/games/{gameId:guid}/players/{index:int}/discard",
     {
         game.Discard(index, new Card(body.CardValue), body.DiscardPileIndex);
 
-        await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
-        await hub.Clients.Group($"{gameId}:player:{index}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, index));
+        await BroadcastGameUpdate(gameId, game, hub);
 
         return Results.Ok();
     }
@@ -201,6 +197,13 @@ app.MapPost("/games", (GameDto body, ConcurrentDictionary<Guid, Game> games) =>
 app.Run();
 
 static Game? TryGetGame(Guid gameId, ConcurrentDictionary<Guid, Game> games) => games.TryGetValue(gameId, out var game) ? game : null;
+
+static async Task BroadcastGameUpdate(Guid gameId, Game game, IHubContext<GameHub> hub)
+{
+    await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
+    for (int i = 0; i < game.PlayerCount; i++)
+        await hub.Clients.Group($"{gameId}:player:{i}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, i));
+}
 
 static PlayerStateDto BuildPlayerStateDto(Game game, int index)
 {
