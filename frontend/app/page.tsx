@@ -49,7 +49,7 @@ export default function Page() {
           value={playerCount.toString()}
           onValueChange={(value) => setPlayerCount(+value)}
         >
-          {new Array(3).fill(undefined).map((_, i) => (
+          {new Array(1).fill(undefined).map((_, i) => (
             <div key={i} className="flex items-center space-x-2">
               <RadioGroup.Item id={`p${i + 2}`} value={(i + 2).toString()} />
               <label htmlFor={`p${i + 2}`}>{`${i + 2} players`}</label>
