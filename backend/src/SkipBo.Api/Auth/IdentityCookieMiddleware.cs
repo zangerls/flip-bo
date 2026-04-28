@@ -16,7 +16,7 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
     public async Task Invoke(HttpContext ctx)
     {
         CurrentUser? user = TryRead(ctx);
-        if (user is null)
+        if (user == null)
         {
             user = new CurrentUser(Guid.NewGuid(), GenerateDisplayName());
             Write(ctx, user);

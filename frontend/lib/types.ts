@@ -26,6 +26,7 @@ export const gameStateSchema = z.object({
 export const playerStateSchema = z.object({
   name: z.string(),
   yourTurn: z.boolean(),
+  seatIndex: z.int().nonnegative(),
   stockPileTopCard: cardSchema.nullable(),
   stockPileSize: z.int().nonnegative(),
   playerHandDto: z.object({ cards: z.array(cardSchema) }),

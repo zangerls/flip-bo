@@ -184,6 +184,13 @@ public class Game
         return new GameState(Players, BuildPiles, PlayerTurnIndex, WinnerIndex);
     }
 
+    public void SetPlayerName(int index, string name)
+    {
+        if (index < 0 || index >= Players.Length)
+            throw new ArgumentOutOfRangeException(index.ToString());
+        Players[index].Name = name;
+    }
+
     public Player GetPlayerByIndex(int index)
     {
         if (index < 0 || index >= Players.Length)

@@ -38,7 +38,6 @@ export const MoveContext = createContext<MoveContext>(defaultContext)
 type Props = {
   children: ReactNode
   gameId: string
-  playerIndex: number
   buildPileSizes: number[]
   freezeContext?: boolean
 }
@@ -61,7 +60,6 @@ function getValidBuildPileIndices(
 export function MoveProvider({
   children,
   gameId,
-  playerIndex,
   buildPileSizes,
   freezeContext,
 }: Props) {
@@ -108,30 +106,25 @@ export function MoveProvider({
 
   async function playHandCard(buildPileIndex: number) {
     if (handCard == null) return
-    await api.playHandCard(gameId, playerIndex, buildPileIndex, handCard.value)
+    await api.playHandCard(gameId, buildPileIndex, handCard.value)
     setHandCard(null)
   }
 
   async function playStockCard(buildPileIndex: number) {
     if (!stockPile.active) return
-    await api.playStockCard(gameId, playerIndex, buildPileIndex)
+    await api.playStockCard(gameId, buildPileIndex)
     setStockPile({ active: false, topCard: null })
   }
 
   async function playDiscardCard(buildPileIndex: number) {
     if (discardPile == null) return
-    await api.playDiscardCard(
-      gameId,
-      playerIndex,
-      buildPileIndex,
-      discardPile.index
-    )
+    await api.playDiscardCard(gameId, buildPileIndex, discardPile.index)
     setDiscardPile(null)
   }
 
   async function discardCard(discardPileIndex: number) {
     if (handCard == null) return
-    await api.discardCard(gameId, playerIndex, handCard.value, discardPileIndex)
+    await api.discardCard(gameId, handCard.value, discardPileIndex)
     setHandCard(null)
   }
 

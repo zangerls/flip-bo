@@ -2,7 +2,7 @@ namespace SkipBo.Core;
 
 public class Player
 {
-    public string Name { get; init; }
+    public string Name { get; set; }
     public DiscardPile[] DiscardPiles { get; init; }
     public StockPile StockPile { get; init; }
     public Hand Hand { get; init; }

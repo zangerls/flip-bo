@@ -12,14 +12,12 @@ import { Loader } from "./retroui/Loader"
 
 export function GameClient({
   gameId,
-  playerIndex,
+  joinCode,
 }: {
   gameId: string
-  playerIndex: number
+  joinCode: string | null
 }) {
-  const { gameState, playerState } = useGameHub(gameId, playerIndex)
-
-  const opponentIndex = playerIndex === 0 ? 1 : 0
+  const { gameState, playerState } = useGameHub(gameId)
 
   const [winnerDismissed, setWinnerDismissed] = useState(false)
 
@@ -30,8 +28,22 @@ export function GameClient({
       </div>
     )
 
+  const playerIndex = playerState.seatIndex
+
+  const opponentIndex = playerIndex === 0 ? 1 : 0
+
+  const hasOpponent =
+    gameState.playerDtos.length > 1 &&
+    opponentIndex < gameState.playerDtos.length
+
   return (
     <div className="flex h-screen w-full flex-col items-center justify-evenly gap-8">
+      {joinCode && (
+        <div className="fixed top-2 left-3 font-mono text-xs opacity-70">
+          Code: <span className="tracking-widest">{joinCode}</span>
+        </div>
+      )}
+
       <TurnAlert
         playerName={
           gameState.playerDtos.at(gameState.playerTurnIndex)?.name || "Unknown"
@@ -44,7 +56,7 @@ export function GameClient({
         onClose={() => setWinnerDismissed(true)}
       />
 
-      {gameState.playerDtos.length > 1 && (
+      {hasOpponent && (
         <Player
           discardPiles={gameState.playerDtos[opponentIndex].discardPileDtos.map(
             (dp) => (dp.topCard ? [dp.topCard] : [])
@@ -65,7 +77,6 @@ export function GameClient({
           gameState.winnerIndex !== null ||
           gameState.playerTurnIndex !== playerIndex
         }
-        playerIndex={playerIndex}
       >
         <div className="flex gap-12 md:gap-20 lg:gap-24">
           <DrawPile />

@@ -1,59 +1,96 @@
+"use client"
+
 import { Button } from "@/components/retroui/Button"
 import { RadioGroup } from "@/components/retroui/Radio"
-import { redirect } from "next/navigation"
+import { createGame, joinGame } from "@/lib/api"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function Page() {
-  async function getGame(formData: FormData) {
-    "use server"
+  const router = useRouter()
+  const [playerCount, setPlayerCount] = useState<number>(2)
+  const [stockPileSize, setStockPileSize] = useState<number>(20)
+  const [code, setCode] = useState<string>("")
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState<boolean>(false)
 
-    const playerCount = +formData.get("playerCount")!
-    const stockPileSize = +formData.get("stockPileSize")!
-
-    const res = await fetch("http://localhost:5022/games", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        stockPileSize,
-        names: new Array(playerCount)
-          .fill(undefined)
-          .map((_, i) => `Player ${i + 1}`),
-      }),
-    })
-
-    if (!res.ok) {
-      console.error(res.status)
-      return
+  async function onCreate() {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await createGame(playerCount, stockPileSize)
+      router.push(`/games/${res.gameId}?code=${res.joinCode}`)
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setBusy(false)
     }
+  }
 
-    const data = await res.json()
-    const id = data.id
-    redirect(`/games/${id}?player=0`)
+  async function onJoin() {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await joinGame(code)
+      router.push(`/games/${res.gameId}`)
+    } catch (e) {
+      setError("Could not join. Check the code.")
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
-    <form action={getGame}>
-      <div className="flex h-screen w-full flex-col items-center justify-center gap-4">
-        <RadioGroup name="playerCount" defaultValue="2">
-          {new Array(4).fill(undefined).map((_, i) => (
+    <div className="flex h-screen w-full flex-col items-center justify-center gap-8">
+      <div className="flex flex-col items-center gap-4">
+        <h2 className="text-xl">Create a new game</h2>
+        <RadioGroup
+          name="playerCount"
+          value={playerCount.toString()}
+          onValueChange={(value) => setPlayerCount(+value)}
+        >
+          {new Array(3).fill(undefined).map((_, i) => (
             <div key={i} className="flex items-center space-x-2">
-              <RadioGroup.Item id={`p${i + 1}`} value={(i + 1).toString()} />
-              <label htmlFor="p1">{`${i + 1} players`}</label>
+              <RadioGroup.Item id={`p${i + 2}`} value={(i + 2).toString()} />
+              <label htmlFor={`p${i + 2}`}>{`${i + 2} players`}</label>
             </div>
           ))}
         </RadioGroup>
-        <RadioGroup name="stockPileSize" defaultValue="20">
+        <RadioGroup
+          name="stockPileSize"
+          value={stockPileSize.toString()}
+          onValueChange={(value) => setStockPileSize(+value)}
+        >
           {new Array(4).fill(undefined).map((_, i) => (
             <div key={i} className="flex items-center space-x-2">
               <RadioGroup.Item
-                id={`p${i * 5 + 5}`}
+                id={`s${i * 5 + 5}`}
                 value={(i * 5 + 5).toString()}
               />
-              <label htmlFor="p1">{`${i * 5 + 5} cards`}</label>
+              <label htmlFor={`s${i * 5 + 5}`}>{`${i * 5 + 5} cards`}</label>
             </div>
           ))}
         </RadioGroup>
-        <Button type="submit">Start a new game</Button>
+        <Button onClick={onCreate} disabled={busy}>
+          Start a new game
+        </Button>
       </div>
-    </form>
+
+      <div className="flex flex-col items-center gap-2">
+        <h2 className="text-xl">Join with a code</h2>
+        <input
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          maxLength={4}
+          placeholder="ABCD"
+          className="w-32 border-2 border-black bg-white px-3 py-2 text-center font-mono text-2xl tracking-widest uppercase"
+        />
+        <Button onClick={onJoin} disabled={busy || code.length !== 4}>
+          Join game
+        </Button>
+      </div>
+
+      {error && <div className="text-red-600">{error}</div>}
+    </div>
   )
 }

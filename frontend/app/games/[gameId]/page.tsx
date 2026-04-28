@@ -1,17 +1,8 @@
 import { GameClient } from "@/components/game-client"
-import { GameState, gameStateSchema } from "@/lib/types"
 import { notFound } from "next/navigation"
 import z from "zod"
 
-async function getGameState(id: string): Promise<GameState | null> {
-  const res = await fetch(`http://localhost:5022/games/${id}/state`)
-  if (!res.ok) {
-    console.error(res.status)
-    return null
-  }
-  const data = await res.json()
-  return gameStateSchema.parse(data)
-}
+const joinCodeSchema = z.string().length(4)
 
 export default async function Page({
   params,
@@ -24,19 +15,15 @@ export default async function Page({
   const parsedId = z.uuid().safeParse(gameId)
   if (!parsedId.success) notFound()
 
-  const playerIndex = (await searchParams)?.player
-  const playerIndexParsed = z.coerce
-    .number()
-    .int()
-    .min(0)
-    .max(1)
-    .safeParse(playerIndex)
-  if (!playerIndexParsed.success) notFound()
+  const sp = await searchParams
+  const joinCodeResult = joinCodeSchema.safeParse(sp.code)
 
-  const gameState = await getGameState(parsedId.data)
-  if (!gameState) notFound()
+  let joinCode: string | null = null
+  if (!joinCodeResult.success) {
+    console.error(`Invalid join code. ${joinCodeResult.error.message}`)
+  } else {
+    joinCode = joinCodeResult.data
+  }
 
-  return (
-    <GameClient gameId={parsedId.data} playerIndex={playerIndexParsed.data} />
-  )
+  return <GameClient gameId={parsedId.data} joinCode={joinCode} />
 }

@@ -1,17 +1,17 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
+using SkipBo.Api;
 using SkipBo.Api.Auth;
 using SkipBo.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddDataProtection();
 builder.Services.AddSignalR();
-builder.Services.AddSingleton<ConcurrentDictionary<Guid, Game>>(new ConcurrentDictionary<Guid, Game>());
+builder.Services.AddSingleton(new ConcurrentDictionary<Guid, GameRoom>());
+builder.Services.AddSingleton(new ConcurrentDictionary<string, Guid>());
 builder.Services.AddCors(opts =>
 {
     opts.AddDefaultPolicy(policy =>
@@ -26,7 +26,6 @@ builder.Services.AddCors(opts =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -47,184 +46,181 @@ app.MapGet("/me", (HttpContext ctx) =>
 })
 .WithName("GetMe");
 
-app.MapGet("/games/{gameId:guid}/state", (Guid gameId, ConcurrentDictionary<Guid, Game> games) =>
+app.MapPost("/games", (
+    CreateGameDto body,
+    HttpContext ctx,
+    ConcurrentDictionary<Guid, GameRoom> rooms,
+    ConcurrentDictionary<string, Guid> codeIndex) =>
 {
-    Game? game = TryGetGame(gameId, games);
-    if (game == null) return Results.NotFound("Game not found");
+    if (body.PlayerCount < 2 || body.PlayerCount > 4)
+        return Results.BadRequest(new { error = "InvalidPlayerCount" });
 
-    var dto = BuildGameStateDto(game);
-
-    if (game.WinnerIndex != null)
-    {
-        bool gameRemoved = games.Remove(gameId, out _);
-        if (!gameRemoved)
-        {
-            Console.WriteLine("Could not find game");
-        }
-    }
-
-    return Results.Ok(dto);
-})
-.WithName("GetGameState");
-
-app.MapGet("games/{gameId:guid}/players/{index:int}", (Guid gameId, int index, ConcurrentDictionary<Guid, Game> games) =>
-{
-    try
-    {
-        if (!games.TryGetValue(gameId, out var game))
-        {
-            return Results.NotFound("Game not found");
-        }
-
-        var dto = BuildPlayerStateDto(game, index);
-        return Results.Ok(dto);
-    }
-    catch (ArgumentOutOfRangeException e)
-    {
-        return Results.NotFound(e.Message);
-    }
-})
-.WithName("GetPlayerByIndex");
-
-app.MapPost("/games/{gameId:guid}/players/{index:int}/play/stock",
-    async (
-        Guid gameId, int index,
-        PlayFromStockDto body,
-        ConcurrentDictionary<Guid, Game> games,
-        IHubContext<GameHub> hub
-    ) =>
-{
-    try
-    {
-        Game? game = TryGetGame(gameId, games);
-        if (game == null) return Results.NotFound("Game not found");
-
-        game.PlayFromStock(index, body.BuildPileIndex);
-
-        await BroadcastGameUpdate(gameId, game, hub);
-
-        return Results.Ok();
-    }
-    catch (InvalidOperationException e)
-    {
-        return Results.BadRequest(e.Message);
-    }
-})
-.WithName("PlayFromStock");
-
-app.MapPost("/games/{gameId:guid}/players/{index:int}/play/hand",
-    async (
-        Guid gameId,
-        int index,
-        PlayFromHandDto body,
-        ConcurrentDictionary<Guid, Game> games,
-        IHubContext<GameHub> hub
-        ) =>
-{
-    Game? game = TryGetGame(gameId, games);
-
-    if (game == null) return Results.NotFound("Game not found");
-    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest("Invalid card value");
-
-    try
-    {
-        game.PlayFromHand(index, new Card(body.CardValue), body.BuildPileIndex);
-
-        await BroadcastGameUpdate(gameId, game, hub);
-
-        return Results.Ok();
-    }
-    catch (InvalidOperationException e)
-    {
-        return Results.BadRequest(e.Message);
-    }
-})
-.WithName("PlayFromHand");
-
-app.MapPost("/games/{gameId:guid}/players/{index:int}/play/discard",
-    async (
-        Guid gameId,
-        int index,
-        PlayFromDiscardDto body,
-        ConcurrentDictionary<Guid, Game> games,
-        IHubContext<GameHub> hub
-    ) =>
-{
-    try
-    {
-        Game? game = TryGetGame(gameId, games);
-        if (game == null) return Results.NotFound("Game not found");
-
-        game.PlayFromDiscard(index, body.DiscardPileIndex, body.BuildPileIndex);
-
-        await BroadcastGameUpdate(gameId, game, hub);
-
-        return Results.Ok();
-    }
-    catch (InvalidOperationException e)
-    {
-        return Results.BadRequest(e.Message);
-    }
-})
-.WithName("PlayFromDiscard");
-
-app.MapPost("/games/{gameId:guid}/players/{index:int}/discard",
-    async (
-        Guid gameId,
-        int index,
-        DiscardDto body,
-        ConcurrentDictionary<Guid, Game> games,
-        IHubContext<GameHub> hub
-    ) =>
-{
-    Game? game = TryGetGame(gameId, games);
-    if (game == null) return Results.NotFound("Game not found");
-    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest("Invalid card value");
-
-    try
-    {
-        game.Discard(index, new Card(body.CardValue), body.DiscardPileIndex);
-
-        await BroadcastGameUpdate(gameId, game, hub);
-
-        return Results.Ok();
-    }
-    catch (InvalidOperationException e)
-    {
-        return Results.BadRequest(e.Message);
-    }
-})
-.WithName("Discard");
-
-app.MapPost("/games", (GameDto body, ConcurrentDictionary<Guid, Game> games) =>
-{
+    var user = ctx.GetCurrentUser();
     Guid id = Guid.NewGuid();
-    games[id] = new Game(body.Names, body.StockPileSize);
-    return Results.Ok(new { id });
+    string code = JoinCodeGenerator.Generate(codeIndex);
+
+    string[] placeholderNames = Enumerable.Range(0, body.PlayerCount)
+        .Select(i => $"Seat {i + 1}")
+        .ToArray();
+    Game game = new Game(placeholderNames, body.StockPileSize);
+    GameRoom room = new GameRoom(id, code, body.PlayerCount, game);
+
+    var join = room.TryJoin(user);
+    rooms[id] = room;
+    codeIndex[code] = id;
+
+    return Results.Ok(new CreateGameResponse(id, code, join.SeatIndex));
 })
 .WithName("CreateGame");
 
+app.MapPost("/games/join", (
+    JoinGameDto body,
+    HttpContext ctx,
+    ConcurrentDictionary<Guid, GameRoom> rooms,
+    ConcurrentDictionary<string, Guid> codeIndex) =>
+{
+    string code = JoinCodeGenerator.Normalize(body.JoinCode);
+    if (!codeIndex.TryGetValue(code, out Guid id) || !rooms.TryGetValue(id, out GameRoom? room))
+        return Results.NotFound(new { error = "GameNotFound" });
+
+    var user = ctx.GetCurrentUser();
+    var result = room.TryJoin(user);
+    if (result.Status == JoinStatus.Full)
+        return Results.Conflict(new { error = "GameFull" });
+
+    return Results.Ok(new JoinGameResponse(id, code, result.SeatIndex));
+})
+.WithName("JoinGame");
+
+app.MapGet("/games/{gameId:guid}/state", (Guid gameId, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out GameRoom? room, out _, out var error))
+    {
+        return error!;
+    }
+    return Results.Ok(BuildGameStateDto(room!.Game));
+})
+.WithName("GetGameState");
+
+app.MapGet("/games/{gameId:guid}/me", (Guid gameId, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out var room, out int seat, out var error))
+    {
+        return error!;
+    }
+    return Results.Ok(BuildPlayerStateDto(room!.Game, seat));
+})
+.WithName("GetMyPlayerState");
+
+app.MapPost("/games/{gameId:guid}/play/stock",
+    async (Guid gameId, PlayFromStockDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out var room, out int seat, out var error)) return error!;
+    try
+    {
+        room!.Game.PlayFromStock(seat, body.BuildPileIndex);
+        await BroadcastGameUpdate(gameId, room.Game, hub);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+})
+.WithName("PlayFromStock");
+
+app.MapPost("/games/{gameId:guid}/play/hand",
+    async (Guid gameId, PlayFromHandDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out var room, out int seat, out var error)) return error!;
+    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest(new { error = "InvalidCard" });
+    try
+    {
+        room!.Game.PlayFromHand(seat, new Card(body.CardValue), body.BuildPileIndex);
+        await BroadcastGameUpdate(gameId, room.Game, hub);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+})
+.WithName("PlayFromHand");
+
+app.MapPost("/games/{gameId:guid}/play/discard",
+    async (Guid gameId, PlayFromDiscardDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out GameRoom? room, out int seat, out var error)) return error!;
+    try
+    {
+        room!.Game.PlayFromDiscard(seat, body.DiscardPileIndex, body.BuildPileIndex);
+        await BroadcastGameUpdate(gameId, room.Game, hub);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+})
+.WithName("PlayFromDiscard");
+
+app.MapPost("/games/{gameId:guid}/discard",
+    async (Guid gameId, DiscardDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+{
+    if (!TryRequireSeat(gameId, ctx, rooms, out GameRoom? room, out int seat, out var error)) return error!;
+    if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest(new { error = "InvalidCard" });
+    try
+    {
+        room!.Game.Discard(seat, new Card(body.CardValue), body.DiscardPileIndex);
+        await BroadcastGameUpdate(gameId, room.Game, hub);
+        return Results.Ok();
+    }
+    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+})
+.WithName("Discard");
+
 app.Run();
 
-static Game? TryGetGame(Guid gameId, ConcurrentDictionary<Guid, Game> games) => games.TryGetValue(gameId, out var game) ? game : null;
+static bool TryRequireSeat(
+    Guid gameId,
+    HttpContext ctx,
+    ConcurrentDictionary<Guid, GameRoom> rooms,
+    out GameRoom? room,
+    out int seat,
+    out IResult? error)
+{
+    seat = -1;
+    error = null;
+    if (!rooms.TryGetValue(gameId, out room))
+    {
+        error = Results.NotFound(new { error = "GameNotFound" });
+        return false;
+    }
+    var user = ctx.GetCurrentUser();
+    var s = room.SeatOf(user.Id);
+    if (s == null)
+    {
+        error = Results.StatusCode(StatusCodes.Status403Forbidden);
+        return false;
+    }
+    seat = s.Value;
+    return true;
+}
 
 static async Task BroadcastGameUpdate(Guid gameId, Game game, IHubContext<GameHub> hub)
 {
     await hub.Clients.Group(gameId.ToString()).SendAsync("GameStateChanged", BuildGameStateDto(game));
     for (int i = 0; i < game.PlayerCount; i++)
-        await hub.Clients.Group($"{gameId}:player:{i}").SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, i));
+    {
+        await hub
+            .Clients
+            .Group($"{gameId}:player:{i}")
+            .SendAsync("PlayerStateChanged", BuildPlayerStateDto(game, i));
+    }
 }
 
 static PlayerStateDto BuildPlayerStateDto(Game game, int index)
 {
-    var player = game.GetPlayerByIndex(index);
+    Player player = game.GetPlayerByIndex(index);
     return new PlayerStateDto(
         player.Name,
         player.StockPile.CardsInPile,
         player.StockPile.CardsInPile == 0 ? null : player.StockPile.GetTopCard().Value,
         player.DiscardPiles.Select(dp => new PlayerDiscardPileDto(dp.CardsInPile == 0 ? null : dp.GetTopCard().Value, dp.Cards.Select(c => c.Value).ToList())).ToArray(),
         new PlayerHandDto(player.Hand.Cards.Select(c => c.Value).ToList()),
-        game.PlayerTurnIndex == index
+        game.PlayerTurnIndex == index,
+        index
     );
 }
 

@@ -8,5 +8,6 @@ record PlayerStateDto(
     int? StockPileTopCard,
     PlayerDiscardPileDto[] PlayerDiscardPileDtos,
     PlayerHandDto PlayerHandDto,
-    bool YourTurn
+    bool YourTurn,
+    int SeatIndex
 );
