@@ -15,7 +15,7 @@ export function WinnerDialog({ winnerName, opened, onClose }: Props) {
         if (!open) onClose()
       }}
     >
-      <Dialog.Content>
+      <Dialog.Content aria-describedby={undefined}>
         <Dialog.Header>
           <h5>Congratulations!</h5>
         </Dialog.Header>
