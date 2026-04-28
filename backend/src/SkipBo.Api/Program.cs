@@ -113,60 +113,109 @@ app.MapGet("/games/{gameId:guid}/me", (Guid gameId, HttpContext ctx, ConcurrentD
 .WithName("GetMyPlayerState");
 
 app.MapPost("/games/{gameId:guid}/play/stock",
-    async (Guid gameId, PlayFromStockDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+    async (
+        Guid gameId,
+        PlayFromStockDto body,
+        HttpContext ctx,
+        ConcurrentDictionary<Guid,
+        GameRoom> rooms,
+        ConcurrentDictionary<string, Guid> codeIndex,
+        IHubContext<GameHub> hub,
+        ILogger<Program> logger
+    ) =>
 {
     if (!TryRequireSeat(gameId, ctx, rooms, out var room, out int seat, out var error)) return error!;
     try
     {
         room!.Game.PlayFromStock(seat, body.BuildPileIndex);
-        await BroadcastGameUpdate(gameId, room.Game, hub);
+        await AfterMove(gameId, room, hub, codeIndex);
         return Results.Ok();
     }
-    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+    catch (InvalidOperationException ex)
+    {
+        logger.LogWarning(ex, "Invalid move (PlayFromStock) by seat {Seat} in game {GameId}", seat, gameId);
+        return Results.BadRequest(new { error = "InvalidMove" });
+    }
 })
 .WithName("PlayFromStock");
 
 app.MapPost("/games/{gameId:guid}/play/hand",
-    async (Guid gameId, PlayFromHandDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+    async (
+        Guid gameId,
+        PlayFromHandDto body,
+        HttpContext ctx,
+        ConcurrentDictionary<Guid, GameRoom> rooms,
+        ConcurrentDictionary<string, Guid> codeIndex,
+        IHubContext<GameHub> hub,
+        ILogger<Program> logger
+    ) =>
 {
     if (!TryRequireSeat(gameId, ctx, rooms, out var room, out int seat, out var error)) return error!;
     if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest(new { error = "InvalidCard" });
     try
     {
         room!.Game.PlayFromHand(seat, new Card(body.CardValue), body.BuildPileIndex);
-        await BroadcastGameUpdate(gameId, room.Game, hub);
+        await AfterMove(gameId, room, hub, codeIndex);
         return Results.Ok();
     }
-    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+    catch (InvalidOperationException ex)
+    {
+        logger.LogWarning(ex, "Invalid move (PlayFromHand) by seat {Seat} in game {GameId}", seat, gameId);
+        return Results.BadRequest(new { error = "InvalidMove" });
+    }
 })
 .WithName("PlayFromHand");
 
 app.MapPost("/games/{gameId:guid}/play/discard",
-    async (Guid gameId, PlayFromDiscardDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+    async (
+        Guid gameId,
+        PlayFromDiscardDto body,
+        HttpContext ctx,
+        ConcurrentDictionary<Guid, GameRoom> rooms,
+        ConcurrentDictionary<string, Guid> codeIndex,
+        IHubContext<GameHub> hub,
+        ILogger<Program> logger
+    ) =>
 {
     if (!TryRequireSeat(gameId, ctx, rooms, out GameRoom? room, out int seat, out var error)) return error!;
     try
     {
         room!.Game.PlayFromDiscard(seat, body.DiscardPileIndex, body.BuildPileIndex);
-        await BroadcastGameUpdate(gameId, room.Game, hub);
+        await AfterMove(gameId, room, hub, codeIndex);
         return Results.Ok();
     }
-    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+    catch (InvalidOperationException ex)
+    {
+        logger.LogWarning(ex, "Invalid move (PlayFromDiscard) by seat {Seat} in game {GameId}", seat, gameId);
+        return Results.BadRequest(new { error = "InvalidMove" });
+    }
 })
 .WithName("PlayFromDiscard");
 
 app.MapPost("/games/{gameId:guid}/discard",
-    async (Guid gameId, DiscardDto body, HttpContext ctx, ConcurrentDictionary<Guid, GameRoom> rooms, IHubContext<GameHub> hub) =>
+    async (
+        Guid gameId,
+        DiscardDto body,
+        HttpContext ctx,
+        ConcurrentDictionary<Guid, GameRoom> rooms,
+        ConcurrentDictionary<string, Guid> codeIndex,
+        IHubContext<GameHub> hub,
+        ILogger<Program> logger
+    ) =>
 {
     if (!TryRequireSeat(gameId, ctx, rooms, out GameRoom? room, out int seat, out var error)) return error!;
     if (!Card.IsValidCard(body.CardValue)) return Results.BadRequest(new { error = "InvalidCard" });
     try
     {
         room!.Game.Discard(seat, new Card(body.CardValue), body.DiscardPileIndex);
-        await BroadcastGameUpdate(gameId, room.Game, hub);
+        await AfterMove(gameId, room, hub, codeIndex);
         return Results.Ok();
     }
-    catch (InvalidOperationException) { return Results.BadRequest(new { error = "InvalidMove" }); }
+    catch (InvalidOperationException ex)
+    {
+        logger.LogWarning(ex, "Invalid move (Discard) by seat {Seat} in game {GameId}", seat, gameId);
+        return Results.BadRequest(new { error = "InvalidMove" });
+    }
 })
 .WithName("Discard");
 
@@ -196,6 +245,19 @@ static bool TryRequireSeat(
     }
     seat = s.Value;
     return true;
+}
+
+static async Task AfterMove(
+    Guid gameId,
+    GameRoom room,
+    IHubContext<GameHub> hub,
+    ConcurrentDictionary<string, Guid> codeIndex)
+{
+    await BroadcastGameUpdate(gameId, room.Game, hub);
+    if (room.Game.WinnerIndex != null)
+    {
+        codeIndex.TryRemove(room.JoinCode, out _);
+    }
 }
 
 static async Task BroadcastGameUpdate(Guid gameId, Game game, IHubContext<GameHub> hub)

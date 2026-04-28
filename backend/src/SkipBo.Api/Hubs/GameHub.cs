@@ -6,10 +6,21 @@ using SkipBo.Api.Auth;
 public class GameHub : Hub
 {
     private readonly ConcurrentDictionary<Guid, GameRoom> _rooms;
+    private readonly ILogger<GameHub> _logger;
 
-    public GameHub(ConcurrentDictionary<Guid, GameRoom> rooms)
+    public GameHub(ConcurrentDictionary<Guid, GameRoom> rooms, ILogger<GameHub> logger)
     {
         _rooms = rooms;
+        _logger = logger;
+    }
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        if (exception is not null)
+            _logger.LogInformation(exception, "Hub connection {ConnectionId} disconnected with error", Context.ConnectionId);
+        else
+            _logger.LogInformation("Hub connection {ConnectionId} disconnected", Context.ConnectionId);
+        return base.OnDisconnectedAsync(exception);
     }
 
     public async Task JoinGame(string gameId)
