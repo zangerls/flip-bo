@@ -2,7 +2,7 @@ import { GameClient } from "@/components/game-client"
 import { notFound } from "next/navigation"
 import z from "zod"
 
-const joinCodeSchema = z.string().length(4)
+const joinCodeSchema = z.string().length(4).nullable()
 
 export default async function Page({
   params,
