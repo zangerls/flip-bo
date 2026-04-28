@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
+using SkipBo.Api.Auth;
 using SkipBo.Core;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddDataProtection();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ConcurrentDictionary<Guid, Game>>(new ConcurrentDictionary<Guid, Game>());
 builder.Services.AddCors(opts =>
@@ -34,8 +36,16 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseWebSockets();
 app.UseCors();
+app.UseMiddleware<IdentityCookieMiddleware>();
 
 app.MapHub<GameHub>("/hubs/game");
+
+app.MapGet("/me", (HttpContext ctx) =>
+{
+    var user = ctx.GetCurrentUser();
+    return Results.Ok(new { userId = user.Id, displayName = user.DisplayName });
+})
+.WithName("GetMe");
 
 app.MapGet("/games/{gameId:guid}/state", (Guid gameId, ConcurrentDictionary<Guid, Game> games) =>
 {
