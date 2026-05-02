@@ -33,7 +33,12 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>
+        <ThemeProvider
+          enableSystem={false}
+          forcedTheme="light"
+          defaultTheme="light"
+          themes={["light"]}
+        >
           <TooltipProvider>
             {children}
             <IdentityBadge />
