@@ -131,7 +131,7 @@ function CardBackDesign() {
   return (
     <>
       <div className="absolute right-[50%] bottom-[50%] z-10 translate-[50%] rotate-270 bg-background px-2 text-sm font-bold text-black uppercase md:text-base xl:text-lg">
-        skipbo
+        flipbo
       </div>
       {/* {colors.map((color, i) => (
         <div
