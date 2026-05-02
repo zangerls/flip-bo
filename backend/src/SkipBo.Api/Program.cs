@@ -1,9 +1,15 @@
 using System.Collections.Concurrent;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Scalar.AspNetCore;
 using SkipBo.Api;
 using SkipBo.Api.Auth;
 using SkipBo.Core;
+
+const int MaxGames = 500;
+const string CreateGamePolicy = "create-game";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +19,23 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton(new ConcurrentDictionary<Guid, GameRoom>());
 builder.Services.AddSingleton(new ConcurrentDictionary<string, Guid>());
 builder.Services.AddHostedService<GameCleanupService>();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+builder.Services.AddRateLimiter(opts =>
+{
+    opts.AddSlidingWindowLimiter(CreateGamePolicy, o =>
+    {
+        o.PermitLimit = 5;
+        o.Window = TimeSpan.FromMinutes(1);
+        o.SegmentsPerWindow = 3;
+        o.QueueLimit = 0;
+    });
+    opts.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
 builder.Services.AddCors(opts =>
 {
     opts.AddDefaultPolicy(policy =>
@@ -33,9 +56,11 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseWebSockets();
 app.UseCors();
+app.UseRateLimiter();
 app.UseMiddleware<IdentityCookieMiddleware>();
 
 app.MapHub<GameHub>("/hubs/game");
@@ -53,6 +78,9 @@ app.MapPost("/games", (
     ConcurrentDictionary<Guid, GameRoom> rooms,
     ConcurrentDictionary<string, Guid> codeIndex) =>
 {
+    if (rooms.Count >= MaxGames)
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+
     if (body.PlayerCount < 2 || body.PlayerCount > 4)
         return Results.BadRequest(new { error = "InvalidPlayerCount" });
 
@@ -72,7 +100,8 @@ app.MapPost("/games", (
 
     return Results.Ok(new CreateGameResponse(id, code, join.SeatIndex));
 })
-.WithName("CreateGame");
+.WithName("CreateGame")
+.RequireRateLimiting(CreateGamePolicy);
 
 app.MapPost("/games/join", (
     JoinGameDto body,
