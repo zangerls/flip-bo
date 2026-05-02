@@ -13,12 +13,19 @@ public class GameRoom
     private readonly Dictionary<Guid, int> _seats = new Dictionary<Guid, int>();
     private readonly Lock _lock = new Lock();
 
+    public DateTime LastActivity { get; private set; } = DateTime.UtcNow;
+
     public GameRoom(Guid id, string joinCode, int capacity, Game game)
     {
         Id = id;
         JoinCode = joinCode;
         Capacity = capacity;
         Game = game;
+    }
+
+    public void TouchActivity()
+    {
+        LastActivity = DateTime.UtcNow;
     }
 
     public bool IsFull

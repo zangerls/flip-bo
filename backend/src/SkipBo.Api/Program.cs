@@ -12,6 +12,7 @@ builder.Services.AddDataProtection();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton(new ConcurrentDictionary<Guid, GameRoom>());
 builder.Services.AddSingleton(new ConcurrentDictionary<string, Guid>());
+builder.Services.AddHostedService<GameCleanupService>();
 builder.Services.AddCors(opts =>
 {
     opts.AddDefaultPolicy(policy =>
@@ -127,7 +128,7 @@ app.MapPost("/games/{gameId:guid}/play/stock",
     try
     {
         room!.Game.PlayFromStock(seat, body.BuildPileIndex);
-        await AfterMove(gameId, room, hub, codeIndex);
+        await AfterMove(gameId, room, hub, rooms, codeIndex);
         return Results.Ok();
     }
     catch (InvalidOperationException ex)
@@ -154,7 +155,7 @@ app.MapPost("/games/{gameId:guid}/play/hand",
     try
     {
         room!.Game.PlayFromHand(seat, new Card(body.CardValue), body.BuildPileIndex);
-        await AfterMove(gameId, room, hub, codeIndex);
+        await AfterMove(gameId, room, hub, rooms, codeIndex);
         return Results.Ok();
     }
     catch (InvalidOperationException ex)
@@ -180,7 +181,7 @@ app.MapPost("/games/{gameId:guid}/play/discard",
     try
     {
         room!.Game.PlayFromDiscard(seat, body.DiscardPileIndex, body.BuildPileIndex);
-        await AfterMove(gameId, room, hub, codeIndex);
+        await AfterMove(gameId, room, hub, rooms, codeIndex);
         return Results.Ok();
     }
     catch (InvalidOperationException ex)
@@ -207,7 +208,7 @@ app.MapPost("/games/{gameId:guid}/discard",
     try
     {
         room!.Game.Discard(seat, new Card(body.CardValue), body.DiscardPileIndex);
-        await AfterMove(gameId, room, hub, codeIndex);
+        await AfterMove(gameId, room, hub, rooms, codeIndex);
         return Results.Ok();
     }
     catch (InvalidOperationException ex)
@@ -250,12 +251,15 @@ static async Task AfterMove(
     Guid gameId,
     GameRoom room,
     IHubContext<GameHub> hub,
+    ConcurrentDictionary<Guid, GameRoom> rooms,
     ConcurrentDictionary<string, Guid> codeIndex)
 {
+    room.TouchActivity();
     await BroadcastGameUpdate(gameId, room.Game, hub);
     if (room.Game.WinnerIndex != null)
     {
         codeIndex.TryRemove(room.JoinCode, out _);
+        rooms.TryRemove(gameId, out _);
     }
 }
 
