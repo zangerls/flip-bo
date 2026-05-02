@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { IdentityBadge } from "@/components/identity-badge"
+import { Toaster } from "@/components/retroui/Sonner"
 import { cn } from "@/lib/utils"
 
 const spaceGrotesk = Space_Grotesk({
@@ -62,6 +63,7 @@ export default function RootLayout({
           <TooltipProvider>
             {children}
             <IdentityBadge />
+            <Toaster />
           </TooltipProvider>
         </ThemeProvider>
       </body>
