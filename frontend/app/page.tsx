@@ -68,52 +68,54 @@ export default function Page() {
         />
       </div>
 
-      <div className="flex flex-col items-center gap-4">
-        <h2 className="text-xl">Create a new game</h2>
-        <RadioGroup
-          name="playerCount"
-          value={playerCount.toString()}
-          onValueChange={(value) => setPlayerCount(+value)}
-        >
-          {new Array(1).fill(undefined).map((_, i) => (
-            <div key={i} className="flex items-center space-x-2">
-              <RadioGroup.Item id={`p${i + 2}`} value={(i + 2).toString()} />
-              <label htmlFor={`p${i + 2}`}>{`${i + 2} players`}</label>
-            </div>
-          ))}
-        </RadioGroup>
-        <RadioGroup
-          name="stockPileSize"
-          value={stockPileSize.toString()}
-          onValueChange={(value) => setStockPileSize(+value)}
-        >
-          {new Array(4).fill(undefined).map((_, i) => (
-            <div key={i} className="flex items-center space-x-2">
-              <RadioGroup.Item
-                id={`s${i * 5 + 5}`}
-                value={(i * 5 + 5).toString()}
-              />
-              <label htmlFor={`s${i * 5 + 5}`}>{`${i * 5 + 5} cards`}</label>
-            </div>
-          ))}
-        </RadioGroup>
-        <Button onClick={onCreate} disabled={busy}>
-          Start a new game
-        </Button>
-      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="flex flex-col items-center justify-between gap-4 rounded-md border-2 p-8 transition-all hover:shadow-lg">
+          <h2 className="text-xl">Create a new game</h2>
+          <RadioGroup
+            name="playerCount"
+            value={playerCount.toString()}
+            onValueChange={(value) => setPlayerCount(+value)}
+          >
+            {new Array(1).fill(undefined).map((_, i) => (
+              <div key={i} className="flex items-center space-x-2">
+                <RadioGroup.Item id={`p${i + 2}`} value={(i + 2).toString()} />
+                <label htmlFor={`p${i + 2}`}>{`${i + 2} players`}</label>
+              </div>
+            ))}
+          </RadioGroup>
+          <RadioGroup
+            name="stockPileSize"
+            value={stockPileSize.toString()}
+            onValueChange={(value) => setStockPileSize(+value)}
+          >
+            {new Array(4).fill(undefined).map((_, i) => (
+              <div key={i} className="flex items-center space-x-2">
+                <RadioGroup.Item
+                  id={`s${i * 5 + 5}`}
+                  value={(i * 5 + 5).toString()}
+                />
+                <label htmlFor={`s${i * 5 + 5}`}>{`${i * 5 + 5} cards`}</label>
+              </div>
+            ))}
+          </RadioGroup>
+          <Button onClick={onCreate} disabled={busy}>
+            Start a new game
+          </Button>
+        </div>
 
-      <div className="flex flex-col items-center gap-2">
-        <h2 className="text-xl">Join with a code</h2>
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-          maxLength={4}
-          placeholder="ABCD"
-          className="w-32 border-2 border-black bg-white px-3 py-2 text-center font-mono text-2xl tracking-widest uppercase"
-        />
-        <Button onClick={onJoin} disabled={busy || code.length !== 4}>
-          Join game
-        </Button>
+        <div className="flex flex-col items-center justify-between gap-2 rounded-md border-2 p-8 transition-all hover:shadow-lg">
+          <h2 className="text-xl">Join with a code</h2>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            maxLength={4}
+            placeholder="ABCD"
+            className="w-36 border-2 border-black bg-white px-3 py-2 text-center font-mono text-2xl tracking-widest uppercase focus:shadow-md"
+          />
+          <Button onClick={onJoin} disabled={busy || code.length !== 4}>
+            Join game
+          </Button>
+        </div>
       </div>
 
       {error && <div className="text-red-600">{error}</div>}
