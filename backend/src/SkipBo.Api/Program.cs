@@ -71,6 +71,8 @@ app.MapGet("/me", (HttpContext ctx) =>
     return Results.Ok(new { userId = user.Id, displayName = user.DisplayName });
 })
 .WithName("GetMe");
+app.MapGet("/health", () => Results.Ok())
+.WithName("Health");
 
 app.MapPost("/games", (
     CreateGameDto body,
