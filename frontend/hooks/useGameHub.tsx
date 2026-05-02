@@ -4,6 +4,7 @@ import * as signalR from "@microsoft/signalr"
 import { GameState, PlayerState } from "@/lib/types"
 import { getGameState, getMyPlayerState } from "@/lib/api"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5022"
 
@@ -26,20 +27,27 @@ export function useGameHub(gameId: string): {
     let active = true
     conn
       .start()
-      .catch(() => {})
       .then(async () => {
         if (!active) return
-
-        await conn.invoke("JoinGame", gameId)
-
-        const [gs, ps] = await Promise.all([
-          getGameState(gameId),
-          getMyPlayerState(gameId),
-        ])
-
+        try {
+          await conn.invoke("JoinGame", gameId)
+          const [gs, ps] = await Promise.all([
+            getGameState(gameId),
+            getMyPlayerState(gameId),
+          ])
+          if (active) {
+            setGameState(gs)
+            setPlayerState(ps)
+          }
+        } catch (e) {
+          console.error(e)
+          if (active) toast.error("Could not connect to the game.")
+        }
+      })
+      .catch((e) => {
+        console.error(e)
         if (active) {
-          setGameState(gs)
-          setPlayerState(ps)
+          toast.error("Could not connect to the game.")
         }
       })
 

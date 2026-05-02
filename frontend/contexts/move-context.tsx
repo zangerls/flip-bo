@@ -2,6 +2,7 @@
 
 import * as api from "@/lib/api"
 import { createContext, ReactNode, useState } from "react"
+import { toast } from "sonner"
 
 type MoveContext = {
   handCard: { index: number; value: number } | null
@@ -40,6 +41,13 @@ type Props = {
   gameId: string
   buildPileSizes: number[]
   freezeContext?: boolean
+}
+
+function friendlyMoveError(err: unknown): string {
+  const code = err instanceof Error ? err.message : String(err)
+  if (code === "InvalidMove") return "That move isn't valid."
+  if (code === "InvalidCard") return "That card can't be played there."
+  return "Something went wrong. Try again."
 }
 
 function getValidBuildPileIndices(
@@ -106,26 +114,46 @@ export function MoveProvider({
 
   async function playHandCard(buildPileIndex: number) {
     if (handCard == null) return
-    await api.playHandCard(gameId, buildPileIndex, handCard.value)
-    setHandCard(null)
+    try {
+      await api.playHandCard(gameId, buildPileIndex, handCard.value)
+      setHandCard(null)
+    } catch (e) {
+      console.error(e)
+      toast.error(friendlyMoveError(e))
+    }
   }
 
   async function playStockCard(buildPileIndex: number) {
     if (!stockPile.active) return
-    await api.playStockCard(gameId, buildPileIndex)
-    setStockPile({ active: false, topCard: null })
+    try {
+      await api.playStockCard(gameId, buildPileIndex)
+      setStockPile({ active: false, topCard: null })
+    } catch (e) {
+      console.error(e)
+      toast.error(friendlyMoveError(e))
+    }
   }
 
   async function playDiscardCard(buildPileIndex: number) {
     if (discardPile == null) return
-    await api.playDiscardCard(gameId, buildPileIndex, discardPile.index)
-    setDiscardPile(null)
+    try {
+      await api.playDiscardCard(gameId, buildPileIndex, discardPile.index)
+      setDiscardPile(null)
+    } catch (e) {
+      console.error(e)
+      toast.error(friendlyMoveError(e))
+    }
   }
 
   async function discardCard(discardPileIndex: number) {
     if (handCard == null) return
-    await api.discardCard(gameId, handCard.value, discardPileIndex)
-    setHandCard(null)
+    try {
+      await api.discardCard(gameId, handCard.value, discardPileIndex)
+      setHandCard(null)
+    } catch (e) {
+      console.error(e)
+      toast.error(friendlyMoveError(e))
+    }
   }
 
   return (

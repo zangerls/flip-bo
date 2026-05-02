@@ -6,6 +6,7 @@ import { createGame, joinGame } from "@/lib/api"
 import { getMe, setName } from "@/lib/me"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 export default function Page() {
   const router = useRouter()
@@ -13,7 +14,6 @@ export default function Page() {
   const [stockPileSize, setStockPileSize] = useState<number>(20)
   const [code, setCode] = useState<string>("")
   const [name, setNameState] = useState<string>("")
-  const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<boolean>(false)
 
   useEffect(() => {
@@ -27,15 +27,30 @@ export default function Page() {
     if (trimmed.length > 0) await setName(trimmed)
   }
 
+  function friendlyCreateError(err: unknown): string {
+    const code = err instanceof Error ? err.message : String(err)
+    if (code === "InvalidName") return "That name isn't allowed."
+    if (code === "InvalidPlayerCount") return "Invalid player count."
+    if (code === "503") return "All rooms full. Try again later."
+    return "Could not create game. Try again."
+  }
+
+  function friendlyJoinError(err: unknown): string {
+    const code = err instanceof Error ? err.message : String(err)
+    if (code === "GameNotFound") return "Game not found. Check the code."
+    if (code === "GameFull") return "That game is already full."
+    return "Could not join. Try again."
+  }
+
   async function onCreate() {
     setBusy(true)
-    setError(null)
     try {
       await applyName()
       const res = await createGame(playerCount, stockPileSize)
       router.push(`/games/${res.gameId}?code=${res.joinCode}`)
     } catch (e) {
-      setError(String(e))
+      console.error(e)
+      toast.error(friendlyCreateError(e))
     } finally {
       setBusy(false)
     }
@@ -43,13 +58,13 @@ export default function Page() {
 
   async function onJoin() {
     setBusy(true)
-    setError(null)
     try {
       await applyName()
       const res = await joinGame(code)
       router.push(`/games/${res.gameId}`)
     } catch (e) {
-      setError("Could not join. Check the code.")
+      console.error(e)
+      toast.error(friendlyJoinError(e))
     } finally {
       setBusy(false)
     }
@@ -117,8 +132,6 @@ export default function Page() {
           </Button>
         </div>
       </div>
-
-      {error && <div className="text-red-600">{error}</div>}
     </div>
   )
 }
