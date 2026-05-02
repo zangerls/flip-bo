@@ -5,7 +5,7 @@ import { RadioGroup } from "@/components/retroui/Radio"
 import { createGame, joinGame } from "@/lib/api"
 import { getMe, setName } from "@/lib/me"
 import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
 
 export default function Page() {
@@ -71,21 +71,39 @@ export default function Page() {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col items-center justify-center gap-8">
-      <div className="flex flex-col items-center gap-2">
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-12 px-6 py-12">
+      <header className="flex flex-col items-center gap-4 text-center">
+        <div className="flex items-center gap-3">
+          <span className="rotate-[-6deg] border-2 border-black bg-cyan-200 px-3 py-1 text-2xl font-bold shadow-md">
+            flip
+          </span>
+          <span className="rotate-[4deg] border-2 border-black bg-rose-200 px-3 py-1 text-2xl font-bold shadow-md">
+            bo
+          </span>
+        </div>
+        <h1 className="text-5xl font-bold tracking-tight md:text-7xl">
+          Skip-Bo with friends.
+        </h1>
+        <p className="max-w-xl text-lg text-foreground/80">
+          Create a room, share the code and race to empty your stock pile. No
+          downloads, accounts, payment or ads.
+        </p>
+      </header>
+
+      <section className="flex flex-col items-center gap-2">
         <h2 className="text-xl">Your name</h2>
         <input
           value={name}
           onChange={(e) => setNameState(e.target.value)}
           maxLength={20}
           placeholder="Player-XXXX"
-          className="w-48 border-2 border-black bg-white px-3 py-2 text-center font-mono text-lg"
+          className="w-56 border-2 border-black bg-white px-3 py-2 text-center font-mono text-lg shadow-md"
         />
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="flex flex-col items-center justify-between gap-4 rounded-md border-2 p-8 transition-all hover:shadow-lg">
-          <h2 className="text-xl">Create a new game</h2>
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="flex flex-col items-center justify-between gap-4 border-2 border-black bg-emerald-200 p-8 shadow-lg">
+          <h2 className="text-2xl font-bold">Create a new game</h2>
           <RadioGroup
             name="playerCount"
             value={playerCount.toString()}
@@ -118,20 +136,63 @@ export default function Page() {
           </Button>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-2 rounded-md border-2 p-8 transition-all hover:shadow-lg">
-          <h2 className="text-xl">Join with a code</h2>
+        <div className="flex flex-col items-center justify-between gap-4 border-2 border-black bg-amber-200 p-8 shadow-lg">
+          <h2 className="text-2xl font-bold">Join with a code</h2>
+          <p className="text-center text-sm text-foreground/70">
+            Got a 4-letter code from a friend? Drop it in.
+          </p>
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             maxLength={4}
             placeholder="ABCD"
-            className="w-36 border-2 border-black bg-white px-3 py-2 text-center font-mono text-2xl tracking-widest uppercase focus:shadow-md"
+            className="w-40 border-2 border-black bg-white px-3 py-2 text-center font-mono text-2xl tracking-widest uppercase shadow-md"
           />
           <Button onClick={onJoin} disabled={busy || code.length !== 4}>
             Join game
           </Button>
         </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Feature index={1} color="bg-cyan-200" title="Create a room">
+          Pick player count and stock pile size. Get a 4-letter code.
+        </Feature>
+        <Feature index={2} color="bg-violet-200" title="Share the code">
+          Send it to a friend. They join from any browser, any device.
+        </Feature>
+        <Feature index={3} color="bg-rose-200" title="Empty your pile">
+          Build sequences from 1 to 12. First to clear their stock pile wins.
+        </Feature>
+      </section>
+
+      <footer className="mt-auto pt-6 text-center font-mono text-xs text-foreground/60">
+        flipbo • play skip-bo online
+      </footer>
+    </div>
+  )
+}
+
+function Feature({
+  index,
+  color,
+  title,
+  children,
+}: {
+  index: number
+  color: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-2 border-2 border-black bg-white p-5 shadow-md">
+      <div
+        className={`flex h-9 w-9 items-center justify-center border-2 border-black font-bold ${color}`}
+      >
+        {index}
       </div>
+      <h3 className="text-lg font-bold">{title}</h3>
+      <p className="text-sm text-foreground/70">{children}</p>
     </div>
   )
 }
