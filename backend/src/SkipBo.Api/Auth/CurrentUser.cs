@@ -11,4 +11,15 @@ public static class CurrentUserExtensions
     public static CurrentUser GetCurrentUser(this HttpContext ctx)
         => ctx.Items[ItemKey] as CurrentUser
             ?? throw new InvalidOperationException("CurrentUser not set");
+
+    public static void SetCurrentUserName(this HttpContext ctx, string name)
+    {
+        var user = ctx.GetCurrentUser();
+        var renamed = user with { DisplayName = name };
+        ctx.SetCurrentUser(renamed);
+        var protector = ctx.RequestServices
+            .GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()
+            .CreateProtector(IdentityCookieMiddleware.Purpose);
+        IdentityCookieMiddleware.WriteUser(ctx, renamed, protector);
+    }
 }

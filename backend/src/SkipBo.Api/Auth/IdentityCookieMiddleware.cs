@@ -6,7 +6,7 @@ namespace SkipBo.Api.Auth;
 public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvider provider)
 {
     public const string CookieName = "skipbo_id";
-    private const string Purpose = "SkipBo.Identity.v1";
+    internal const string Purpose = "SkipBo.Identity.v1";
 
     private static readonly char[] NameAlphabet =
         "ABCDEFGHJKLMNPQRSTUVWXYZ".ToCharArray();
@@ -44,10 +44,12 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
         }
     }
 
-    private void Write(HttpContext ctx, CurrentUser user)
+    private void Write(HttpContext ctx, CurrentUser user) => WriteUser(ctx, user, _protector);
+
+    public static void WriteUser(HttpContext ctx, CurrentUser user, IDataProtector protector)
     {
         var json = JsonSerializer.Serialize(user);
-        var protectedValue = _protector.Protect(json);
+        var protectedValue = protector.Protect(json);
 
         ctx.Response.Cookies.Append(CookieName, protectedValue, new CookieOptions
         {

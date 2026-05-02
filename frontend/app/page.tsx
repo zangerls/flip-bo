@@ -3,21 +3,35 @@
 import { Button } from "@/components/retroui/Button"
 import { RadioGroup } from "@/components/retroui/Radio"
 import { createGame, joinGame } from "@/lib/api"
+import { getMe, setName } from "@/lib/me"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export default function Page() {
   const router = useRouter()
   const [playerCount, setPlayerCount] = useState<number>(2)
   const [stockPileSize, setStockPileSize] = useState<number>(20)
   const [code, setCode] = useState<string>("")
+  const [name, setNameState] = useState<string>("")
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<boolean>(false)
+
+  useEffect(() => {
+    getMe()
+      .then((me) => setNameState(me.displayName))
+      .catch(() => {})
+  }, [])
+
+  async function applyName() {
+    const trimmed = name.trim()
+    if (trimmed.length > 0) await setName(trimmed)
+  }
 
   async function onCreate() {
     setBusy(true)
     setError(null)
     try {
+      await applyName()
       const res = await createGame(playerCount, stockPileSize)
       router.push(`/games/${res.gameId}?code=${res.joinCode}`)
     } catch (e) {
@@ -31,6 +45,7 @@ export default function Page() {
     setBusy(true)
     setError(null)
     try {
+      await applyName()
       const res = await joinGame(code)
       router.push(`/games/${res.gameId}`)
     } catch (e) {
@@ -42,6 +57,17 @@ export default function Page() {
 
   return (
     <div className="flex h-screen w-full flex-col items-center justify-center gap-8">
+      <div className="flex flex-col items-center gap-2">
+        <h2 className="text-xl">Your name</h2>
+        <input
+          value={name}
+          onChange={(e) => setNameState(e.target.value)}
+          maxLength={20}
+          placeholder="Player-XXXX"
+          className="w-48 border-2 border-black bg-white px-3 py-2 text-center font-mono text-lg"
+        />
+      </div>
+
       <div className="flex flex-col items-center gap-4">
         <h2 className="text-xl">Create a new game</h2>
         <RadioGroup

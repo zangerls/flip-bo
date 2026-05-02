@@ -14,3 +14,13 @@ export async function getMe(): Promise<Me> {
   const data = await res.json()
   return meSchema.parse(data)
 }
+
+export async function setName(name: string): Promise<void> {
+  const res = await fetch(`${BASE_URL}/me/name`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  })
+  if (!res.ok) throw new Error(`Failed to set name: ${res.status}`)
+}

@@ -48,6 +48,7 @@ export function GameClient({
         playerName={
           gameState.playerDtos.at(gameState.playerTurnIndex)?.name || "Unknown"
         }
+        isMyTurn={playerState.yourTurn}
       />
 
       <WinnerDialog

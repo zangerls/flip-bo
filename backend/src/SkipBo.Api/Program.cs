@@ -71,6 +71,18 @@ app.MapGet("/me", (HttpContext ctx) =>
     return Results.Ok(new { userId = user.Id, displayName = user.DisplayName });
 })
 .WithName("GetMe");
+
+app.MapPut("/me/name", (SetNameDto body, HttpContext ctx) =>
+{
+    var trimmed = body.Name?.Trim() ?? "";
+    if (trimmed.Length == 0 || trimmed.Length > 20)
+        return Results.BadRequest(new { error = "InvalidName" });
+
+    ctx.SetCurrentUserName(trimmed);
+    return Results.Ok();
+})
+.WithName("SetName");
+
 app.MapGet("/health", () => Results.Ok())
 .WithName("Health");
 
