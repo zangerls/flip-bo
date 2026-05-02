@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none"><metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description><dc:creator>RealFaviconGenerator</dc:creator><dc:source>https://realfavicongenerator.net</dc:source></rdf:Description></rdf:RDF></metadata><circle cx="128" cy="128" r="128" fill="url(#paint0_linear_115_2)"></circle><defs>
+<linearGradient id="paint0_linear_115_2" x1="188.235" y1="30.1176" x2="60.2353" y2="256" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E5AC80"></stop>
+<stop offset="1" stop-color="#D52B9D"></stop>
+</linearGradient>
+</defs></svg>

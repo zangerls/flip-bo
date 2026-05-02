@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Geist_Mono, Space_Grotesk } from "next/font/google"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -15,6 +16,25 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: "FlipBo",
+  description: "Play Skip-Bo with your friends online.",
+  metadataBase: new URL("https://flip-bo.com"),
+  manifest: "/manifest.json",
+  themeColor: "#fff7f0",
+  appleWebApp: {
+    title: "FlipBo",
+    statusBarStyle: "default",
+  },
+  openGraph: {
+    title: "FlipBo",
+    description: "Play Skip-Bo with your friends online.",
+    url: "https://flip-bo.com",
+    siteName: "FlipBo",
+    type: "website",
+  },
+}
 
 export default function RootLayout({
   children,
