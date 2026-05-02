@@ -36,12 +36,13 @@ builder.Services.AddRateLimiter(opts =>
     });
     opts.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
+var allowedOrigin = builder.Configuration["Cors:AllowedOrigin"] ?? "http://localhost:3000";
 builder.Services.AddCors(opts =>
 {
     opts.AddDefaultPolicy(policy =>
     {
         policy
-            .WithOrigins("http://localhost:3000")
+            .WithOrigins(allowedOrigin)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
