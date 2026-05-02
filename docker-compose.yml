@@ -13,7 +13,7 @@ services:
     build:
       context: ./frontend
       args:
-        NEXT_PUBLIC_API_URL: http://domainwhenidecideonone.com
+        NEXT_PUBLIC_API_URL: http://flip-bo.com
     environment:
       - NODE_ENV=production
     restart: unless-stopped
@@ -23,5 +23,5 @@ services:
       context: ./backend
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - Cors__AllowedOrigin=http://domainwhenidecideonone.com
+      - Cors__AllowedOrigin=http://flip-bo.com
     restart: unless-stopped
