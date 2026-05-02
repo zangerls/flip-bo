@@ -55,7 +55,7 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
         {
             HttpOnly = true,
             SameSite = SameSiteMode.Lax,
-            Secure = !ctx.Request.Host.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase),
+            Secure = ctx.Request.IsHttps,
             Expires = DateTimeOffset.UtcNow.AddDays(7),
             IsEssential = true,
             Path = "/",
