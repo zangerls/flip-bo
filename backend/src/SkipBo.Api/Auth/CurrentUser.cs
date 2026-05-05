@@ -20,6 +20,7 @@ public static class CurrentUserExtensions
         var protector = ctx.RequestServices
             .GetRequiredService<Microsoft.AspNetCore.DataProtection.IDataProtectionProvider>()
             .CreateProtector(IdentityCookieMiddleware.Purpose);
-        IdentityCookieMiddleware.WriteUser(ctx, renamed, protector);
+        var env = ctx.RequestServices.GetRequiredService<IHostEnvironment>();
+        IdentityCookieMiddleware.WriteUser(ctx, renamed, protector, env.IsProduction());
     }
 }

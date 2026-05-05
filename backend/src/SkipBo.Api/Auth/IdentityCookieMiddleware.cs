@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace SkipBo.Api.Auth;
 
-public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvider provider)
+public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvider provider, IHostEnvironment env)
 {
     public const string CookieName = "skipbo_id";
     internal const string Purpose = "SkipBo.Identity.v1";
@@ -12,6 +12,7 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
         "ABCDEFGHJKLMNPQRSTUVWXYZ".ToCharArray();
 
     private readonly IDataProtector _protector = provider.CreateProtector(Purpose);
+    private readonly bool _isProduction = env.IsProduction();
 
     public async Task Invoke(HttpContext ctx)
     {
@@ -44,9 +45,9 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
         }
     }
 
-    private void Write(HttpContext ctx, CurrentUser user) => WriteUser(ctx, user, _protector);
+    private void Write(HttpContext ctx, CurrentUser user) => WriteUser(ctx, user, _protector, _isProduction);
 
-    public static void WriteUser(HttpContext ctx, CurrentUser user, IDataProtector protector)
+    public static void WriteUser(HttpContext ctx, CurrentUser user, IDataProtector protector, bool isProduction)
     {
         var json = JsonSerializer.Serialize(user);
         var protectedValue = protector.Protect(json);
@@ -55,7 +56,7 @@ public class IdentityCookieMiddleware(RequestDelegate next, IDataProtectionProvi
         {
             HttpOnly = true,
             SameSite = SameSiteMode.Lax,
-            Secure = ctx.Request.IsHttps,
+            Secure = isProduction || ctx.Request.IsHttps,
             Expires = DateTimeOffset.UtcNow.AddDays(7),
             IsEssential = true,
             Path = "/",

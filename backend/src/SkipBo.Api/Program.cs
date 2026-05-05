@@ -21,7 +21,7 @@ builder.Services.AddSingleton(new ConcurrentDictionary<string, Guid>());
 builder.Services.AddHostedService<GameCleanupService>();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
