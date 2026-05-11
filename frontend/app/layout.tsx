@@ -63,7 +63,7 @@ export default function RootLayout({
           <TooltipProvider>
             {children}
             <IdentityBadge />
-            <Toaster />
+            <Toaster closeButton />
           </TooltipProvider>
         </ThemeProvider>
       </body>

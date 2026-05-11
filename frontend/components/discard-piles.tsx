@@ -12,7 +12,7 @@ export function DiscardPiles({ piles }: Props) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
   return (
-    <div className="flex gap-4">
+    <div className="flex gap-2 md:gap-4">
       {piles.map((cards, i) => {
         const fanExtent =
           hoveredIndex !== null ? (piles[hoveredIndex].length - 1) * 18 : 0

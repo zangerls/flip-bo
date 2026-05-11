@@ -17,7 +17,7 @@ export function Hand({ cards, size }: Props) {
   }
 
   return (
-    <div className="flex w-full items-center justify-center gap-4">
+    <div className="flex w-full items-center justify-center gap-2 md:gap-4">
       {cards.map((card, i) => (
         <Card
           key={i}

@@ -7,7 +7,7 @@ type Props = {
 
 export function BuildPiles({ piles }: Props) {
   return (
-    <div className="flex gap-4">
+    <div className="flex gap-2 md:gap-4">
       {piles.map(({ topCard, size }, i) => (
         <BuildPile key={i} topCard={topCard} pileSize={size} index={i} />
       ))}
