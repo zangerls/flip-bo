@@ -2,12 +2,6 @@
 
 An online multiplayer implementation of the Skip-Bo card game. Create a game, share the join code, and play against your friends in real time.
 
-## Play it now
-
-**[flip-bo.com](https://flip-bo.com)** - no signup, no ads, no payment, just create a room and share the join code.
-
----
-
 ## How it works
 
 <video src="https://github.com/user-attachments/assets/150290db-fa70-4d3e-997f-5169f6d74966" width="80%" controls></video>
@@ -95,21 +89,3 @@ npm run lint                   # Run ESLint
 npm run typecheck              # TypeScript check
 npm run format                 # Prettier
 ```
-
----
-
-## Deployment
-
-The live site at [flip-bo.com](https://flip-bo.com) runs on a Hetzner VPS via Docker Compose, with nginx terminating TLS (Let's Encrypt / Certbot) and reverse-proxying to the frontend and backend containers. The full stack lives in [docker-compose.yml](docker-compose.yml), [nginx/nginx.conf](nginx/nginx.conf), and the per-service Dockerfiles.
-
-```bash
-docker compose up -d --build
-```
-
-If you want to deploy your own instance, a few things are currently hardcoded to `flip-bo.com` and need to be swapped for your domain:
-
-- `nginx/nginx.conf` - `server_name` and the `ssl_certificate` paths under `/etc/letsencrypt/live/...`
-- `docker-compose.yml` - the `NEXT_PUBLIC_API_URL` build arg on the frontend service and the `Cors__AllowedOrigin` env var on the backend service
-- TLS certs need to be issued for your domain via Certbot before the HTTPS server block will start
-
-For local-only Docker testing without TLS, point those at `http://localhost` and serve the nginx HTTP block only.

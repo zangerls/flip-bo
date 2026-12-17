@@ -21,7 +21,6 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "FlipBo",
   description: "Play Skip-Bo with your friends online.",
-  metadataBase: new URL("https://flip-bo.com"),
   manifest: "/manifest.json",
   themeColor: "#fff7f0",
   appleWebApp: {
@@ -31,7 +30,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FlipBo",
     description: "Play Skip-Bo with your friends online.",
-    url: "https://flip-bo.com",
     siteName: "FlipBo",
     type: "website",
   },
